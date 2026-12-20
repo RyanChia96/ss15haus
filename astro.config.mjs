@@ -10,6 +10,8 @@ export default defineConfig({
   // Web Analytics / Speed Insights and any future server route.
   output: 'static',
   trailingSlash: 'always',
+  // Inline the small stylesheet so it does not block the first paint.
+  build: { inlineStylesheets: 'always' },
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),

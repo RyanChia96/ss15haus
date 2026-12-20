@@ -78,6 +78,11 @@ const preload =
   preloadImage && fs.existsSync(nodePath.join(process.cwd(), "public", preloadImage))
     ? preloadImage
     : null;
+const preloadSmall = preload?.replace(/\.webp$/, "-800.webp");
+const preloadSrcset =
+  preload && preloadSmall !== preload && fs.existsSync(nodePath.join(process.cwd(), "public", preloadSmall!))
+    ? `${preloadSmall} 800w, ${preload} 1600w`
+    : undefined;
 
 const address = {
   "@type": "PostalAddress",
@@ -204,7 +209,7 @@ const jsonLd = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
+    {preload && <link rel="preload" as="image" href={preload} imagesrcset={preloadSrcset} imagesizes={preloadSrcset ? "100vw" : undefined} fetchpriority="high" />}
 
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 

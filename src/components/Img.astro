@@ -27,6 +27,13 @@ const {
   sizes,
 } = Astro.props;
 const exists = fs.existsSync(path.join(process.cwd(), "public", src));
+// A phone-sized copy named "<name>-800.webp" next to the original, if present,
+// is offered through srcset so small screens skip the full-size file.
+const small = src.replace(/\.webp$/, "-800.webp");
+const srcset =
+  exists && small !== src && width > 800 && fs.existsSync(path.join(process.cwd(), "public", small))
+    ? `${small} 800w, ${src} ${width}w`
+    : undefined;
 const file = src.split("/").pop();
 ---
 
@@ -37,7 +44,8 @@ const file = src.split("/").pop();
       alt={alt}
       width={width}
       height={height}
-      sizes={sizes}
+      srcset={srcset}
+      sizes={srcset ? (sizes ?? "100vw") : sizes}
       loading={priority ? "eager" : "lazy"}
       fetchpriority={priority ? "high" : "auto"}
       decoding="async"

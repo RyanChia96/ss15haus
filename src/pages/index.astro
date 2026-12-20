@@ -211,7 +211,7 @@ const enquiries = [
       tabindex="0"
     >
       {renders.map((r) => (
-        <Img src={r.src} alt={r.alt} width={r.w} height={r.h} class={`${r.cls} h-[220px] flex-none snap-start rounded-[8px] object-cover sm:h-[320px]`} />
+        <Img src={r.src} alt={r.alt} width={r.w} height={r.h} sizes="(min-width: 640px) 600px, 85vw" class={`${r.cls} h-[220px] flex-none snap-start rounded-[8px] object-cover sm:h-[320px]`} />
       ))}
     </div>
     <div class="s3-wrap flex items-center justify-between gap-6 pb-12">
@@ -249,6 +249,7 @@ const enquiries = [
           alt={`Artist's impression looking down on the pool, gardens and courts between the ${project.name} towers.`}
           width={928}
           height={1080}
+          sizes="(min-width: 1024px) 40vw, 100vw"
           class="mt-12 aspect-[550/640] w-full object-cover lg:mt-[74px]"
         />
       </div>
@@ -328,7 +329,6 @@ const enquiries = [
               target="_blank"
               rel="nofollow noopener noreferrer"
               class="group relative block aspect-[4/3] overflow-hidden rounded-[6px] bg-white"
-              aria-label={`Request the ${u.name} floor plan on WhatsApp`}
             >
               <img
                 src={samplePlans[i % samplePlans.length].src}
@@ -341,7 +341,7 @@ const enquiries = [
               />
               <span class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-ink/[0.34] text-white transition-colors duration-200 group-hover:bg-ink/[0.44]">
                 <Icon name="lock-simple" size={22} />
-                <span class="text-[11.5px] font-semibold uppercase tracking-[0.16em]">Floor plan on request</span>
+                <span class="text-[11.5px] font-semibold uppercase tracking-[0.16em]">Floor plan on request<span class="sr-only">: {u.name}, on WhatsApp</span></span>
               </span>
             </a>
           </div>
