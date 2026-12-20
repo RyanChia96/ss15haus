@@ -1,0 +1,16 @@
+---
+import { waLink } from "../config/site";
+import Icon from "./Icon.astro";
+interface Props { message: string }
+const { message } = Astro.props;
+---
+
+<a
+  href={waLink(message)}
+  target="_blank"
+  rel="nofollow noopener noreferrer"
+  aria-label="Chat with Chloe on WhatsApp"
+  class="fixed bottom-[clamp(16px,4vw,28px)] right-[clamp(16px,4vw,28px)] z-50 flex items-center justify-center w-[58px] h-[58px] rounded-full bg-wa text-white shadow-[0_8px_24px_rgba(22,24,27,0.25)] transition-transform duration-200 hover:scale-[1.06] focus-visible:outline-wa"
+>
+  <Icon name="whatsapp-logo" size={30} />
+</a>

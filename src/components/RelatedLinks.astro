@@ -1,0 +1,26 @@
+---
+// Descriptive internal links between related pages.
+import Icon from "./Icon.astro";
+interface LinkItem { href: string; title: string; text: string }
+interface Props { heading?: string; links: LinkItem[] }
+const { heading = "Keep reading", links } = Astro.props;
+---
+
+<section class="py-[clamp(48px,7vw,88px)] border-t border-line">
+  <div class="wrap">
+    <h2 class="text-[clamp(28px,3.6vw,40px)] leading-[1.05]">{heading}</h2>
+    <ul class="mt-8 grid gap-4 md:grid-cols-2">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class="group card block p-6 h-full hover:border-accent transition-colors">
+            <span class="flex items-center justify-between gap-4">
+              <span class="font-display text-[24px] font-semibold leading-tight">{l.title}</span>
+              <span class="text-accent transition-transform group-hover:translate-x-1"><Icon name="arrow-right" size={20} /></span>
+            </span>
+            <span class="block mt-2 text-[15.5px] text-muted leading-[1.55]">{l.text}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

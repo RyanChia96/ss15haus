@@ -1,0 +1,78 @@
+/* Self-hosted Inter variable font with the optical-size axis, so large sizes
+   use the Inter Display cut. No Google Fonts request. */
+@import "@fontsource-variable/inter/opsz.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans text-ink bg-paper antialiased overflow-x-hidden text-[17px] leading-[1.6];
+  }
+  h1, h2, h3 {
+    @apply font-display font-semibold tracking-[-0.005em] text-ink;
+  }
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid #C2410C;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  table { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .wrap { @apply max-w-wrap mx-auto px-gutter; }
+  /* Landing-page width: content edges line up with the page sections. */
+  .wrap-wide { max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 5.5vw, 80px); }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-200 active:scale-[0.98];
+  }
+  .btn-primary { @apply btn bg-accent text-white hover:bg-accent-hover; }
+  .btn-ghost { @apply btn border border-line-strong text-ink hover:border-ink; }
+  .btn-dark-ghost { @apply btn border border-line-dark text-graphite-text hover:border-graphite-text; }
+  .link { @apply text-accent underline underline-offset-[3px] decoration-1 hover:text-accent-hover; }
+  .card { @apply bg-white rounded-card border border-line; }
+  /* Body copy on inner pages. */
+  .prose-h {
+    @apply text-[17px] leading-[1.7] text-ink-soft max-w-prose;
+  }
+  .prose-h p + p { @apply mt-4; }
+  .prose-h h2 { @apply text-[clamp(26px,3.4vw,36px)] leading-[1.1] mt-12 mb-4; }
+  .prose-h h3 { @apply text-[22px] leading-[1.2] mt-8 mb-2; }
+  .prose-h ul { @apply list-disc pl-5 flex flex-col gap-2 my-4; }
+  .prose-h a { @apply link; }
+  .prose-h strong { @apply text-ink font-semibold; }
+}
+
+/* Scroll reveal: pure CSS scroll-driven animation. Browsers without support
+   simply show content; reduced-motion users get no movement. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    .route-draw {
+      transform-origin: top;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 55%;
+    }
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

@@ -1,0 +1,62 @@
+---
+// Image with a labelled placeholder fallback. If the file is not yet in
+// public/, a box of the same aspect ratio names the file that must be
+// supplied, so layout never shifts and nothing pretends to be the project.
+import fs from "node:fs";
+import path from "node:path";
+
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  class?: string;
+  priority?: boolean;
+  /** "official" = developer render Ryan supplies; "mood" = Jimeng image. */
+  kind?: "official" | "mood";
+  sizes?: string;
+}
+const {
+  src,
+  alt,
+  width,
+  height,
+  class: cls = "",
+  priority = false,
+  kind = "official",
+  sizes,
+} = Astro.props;
+const exists = fs.existsSync(path.join(process.cwd(), "public", src));
+const file = src.split("/").pop();
+---
+
+{
+  exists ? (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      sizes={sizes}
+      loading={priority ? "eager" : "lazy"}
+      fetchpriority={priority ? "high" : "auto"}
+      decoding="async"
+      class={cls}
+    />
+  ) : (
+    <div
+      role="img"
+      aria-label={alt}
+      class:list={[
+        "flex flex-col items-center justify-center gap-1 text-center p-6 bg-paper-2 border border-dashed border-line-strong text-muted",
+        cls,
+      ]}
+      style={`aspect-ratio:${width}/${height}`}
+    >
+      <span class="text-[13px] font-semibold uppercase tracking-[0.08em]">
+        {kind === "official" ? "Official image to be supplied" : "Mood image pending"}
+      </span>
+      <span class="text-[13px] num">{file} · {width}×{height}</span>
+    </div>
+  )
+}

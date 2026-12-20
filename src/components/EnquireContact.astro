@@ -1,0 +1,80 @@
+---
+import { project, agency, agent, waLink, waMsg } from "../config/site";
+import { pages } from "../config/pages";
+import Icon from "./Icon.astro";
+
+interface Enquiry { label: string; msg: string }
+interface Props {
+  heading?: string;
+  enquiries?: Enquiry[];
+  primaryMsg?: string;
+}
+const {
+  heading = `Ask Chloe about ${project.name}`,
+  enquiries = [
+    { label: "Latest price list", msg: waMsg(`please send me the latest ${project.name} price list.`) },
+    { label: "Full floor plan PDF", msg: waMsg(`please send me the full ${project.name} floor plan PDF.`) },
+    { label: "Book a showroom viewing", msg: waMsg(`I'd like to book a ${project.name} showroom viewing.`) },
+  ],
+  primaryMsg = waMsg(`I'm interested in ${project.name}. Could you share more details?`),
+} = Astro.props;
+---
+
+<section id="enquire" class="py-[clamp(56px,8vw,104px)]">
+  <div class="wrap grid gap-10 lg:grid-cols-[1fr_1.1fr] items-start">
+    <div class="card p-6 sm:p-8">
+      <div class="flex items-center gap-4">
+        <span class="w-14 h-14 rounded-full bg-graphite text-accent-bright flex items-center justify-center flex-none font-display text-[24px] font-bold">{agent.initials}</span>
+        <div>
+          <p class="font-display text-[26px] font-semibold leading-none">{agent.name}</p>
+          <p class="text-[14px] text-muted mt-1.5">{agent.ren} · {agent.role}</p>
+        </div>
+      </div>
+      <dl class="mt-6 pt-6 border-t border-line text-[15px] leading-[1.6] grid gap-4">
+        <div>
+          <dt class="text-[13px] font-semibold text-muted">Agency</dt>
+          <dd>{agency.name} · Registered Estate Agency, BOVAEP {agency.licence}</dd>
+        </div>
+        <div>
+          <dt class="text-[13px] font-semibold text-muted">Office</dt>
+          <dd>{agency.address}</dd>
+        </div>
+        <div>
+          <dt class="text-[13px] font-semibold text-muted">Call or email</dt>
+          <dd class="flex flex-wrap gap-x-5 gap-y-1">
+            <a href={`tel:${agent.phoneHref}`} class="link num">{agent.phoneDisplay}</a>
+            <a href={`mailto:${agent.email}`} class="link break-all">{agent.email}</a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div>
+      <h2 class="text-[clamp(30px,4vw,44px)] leading-[1.05]">{heading}</h2>
+      <p class="mt-3 text-muted max-w-[52ch]">Pick a topic and WhatsApp opens with your message ready to send.</p>
+      <ul class="mt-6 grid gap-3">
+        {enquiries.map((e) => (
+          <li>
+            <a href={waLink(e.msg)} target="_blank" rel="nofollow noopener noreferrer" class="group flex items-center justify-between gap-4 card px-5 py-4 text-[16px] font-medium hover:border-accent transition-colors">
+              {e.label}
+              <span class="text-accent transition-transform group-hover:translate-x-1"><Icon name="arrow-right" size={18} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a href={waLink(primaryMsg)} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary">
+          <Icon name="whatsapp-logo" size={18} /> WhatsApp Chloe
+        </a>
+        <a href={`tel:${agent.phoneHref}`} class="btn-ghost">
+          <Icon name="phone" size={18} /> Call <span class="num">{agent.phoneDisplay}</span>
+        </a>
+      </div>
+      <p class="text-[13px] text-muted leading-[1.6] mt-5 max-w-[60ch]">
+        This website has no enquiry form and collects nothing on the page. When you message
+        us, you consent to being contacted by {agent.name} ({agent.ren}) of {agency.name} about
+        {" "}{project.name}. See our <a href={pages.privacy.path} class="link">Privacy Policy</a>. You can ask us to stop at any time.
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,100 @@
+---
+import { identityLine, waLink } from "../config/site";
+import { primaryNav, pages } from "../config/pages";
+import Wordmark from "./Wordmark.astro";
+import Icon from "./Icon.astro";
+
+type Link = { path: string; label: string };
+interface Props {
+  current?: string;
+  waMessage: string;
+  /** Single-page override: desktop links, e.g. "#price". */
+  nav?: readonly Link[];
+  /** Single-page override: mobile menu links. */
+  mobileNav?: readonly Link[];
+  homeHref?: string;
+  /** Optional image logo; the text wordmark is the default. */
+  logo?: { src: string; width: number; height: number };
+}
+const { current = "", waMessage, nav = primaryNav, mobileNav, homeHref = pages.home.path, logo } = Astro.props;
+const mobileLinks = mobileNav ?? primaryNav;
+---
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:bg-white focus:px-4 focus:py-2 focus:rounded-card">Skip to content</a>
+
+<!-- Advertiser identity, stated before anything else on the page. -->
+<div class="bg-graphite text-graphite-text text-center text-[12.5px] leading-[1.45] px-gutter py-2">
+  {identityLine}
+</div>
+
+<header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-line">
+  <nav aria-label="Main" class="wrap-wide h-[68px] flex items-center justify-between gap-6">
+    <a href={homeHref} class="flex-none" aria-label="Haus on 15 independent agent guide, home">
+      {logo ? <img src={logo.src} width={logo.width} height={logo.height} alt="" class="block" /> : <Wordmark />}
+    </a>
+
+    <ul class="hidden lg:flex items-center gap-7 text-[15px] font-medium">
+      {nav.map((p) => (
+        <li>
+          <a
+            href={p.path}
+            aria-current={current === p.path ? "page" : undefined}
+            class:list={[
+              "py-2 transition-colors hover:text-accent",
+              current === p.path ? "text-accent" : "text-ink-soft",
+            ]}
+          >{p.label}</a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <a href={waLink(waMessage)} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary !px-5 !py-2.5 hidden sm:inline-flex">
+        <Icon name="whatsapp-logo" size={18} />
+        WhatsApp Chloe
+      </a>
+      <button
+        type="button"
+        class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-line-strong"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="sr-only">Menu</span>
+        <span data-icon-open><Icon name="list" size={22} /></span>
+        <span data-icon-close hidden><Icon name="x" size={22} /></span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" hidden class="lg:hidden border-t border-line bg-paper">
+    <ul class="wrap-wide py-4 grid grid-cols-2 gap-x-6 gap-y-1 text-[17px] font-medium">
+      {mobileLinks.map((p) => (
+        <li>
+          <a href={p.path} aria-current={current === p.path ? "page" : undefined} class="block py-2.5 text-ink-soft hover:text-accent">{p.label}</a>
+        </li>
+      ))}
+    </ul>
+    <div class="wrap-wide pb-5">
+      <a href={waLink(waMessage)} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary w-full">
+        <Icon name="whatsapp-logo" size={18} />
+        WhatsApp Chloe
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.getElementById("mobile-menu");
+  const setOpen = (open: boolean) => {
+    if (!btn) return;
+    btn.setAttribute("aria-expanded", String(open));
+    if (menu) menu.hidden = !open;
+    btn.querySelector<HTMLElement>("[data-icon-open]")!.hidden = open;
+    btn.querySelector<HTMLElement>("[data-icon-close]")!.hidden = !open;
+  };
+  btn?.addEventListener("click", () => setOpen(btn.getAttribute("aria-expanded") !== "true"));
+  // On a single page the links are anchors, so close the menu after a jump.
+  menu?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => a.addEventListener("click", () => setOpen(false)));
+</script>

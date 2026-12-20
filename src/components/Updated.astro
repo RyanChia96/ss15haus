@@ -1,0 +1,9 @@
+---
+import { updated } from "../config/site";
+interface Props { class?: string }
+const { class: cls = "" } = Astro.props;
+---
+
+<p class:list={["text-[14px] text-muted", cls]}>
+  Updated: <time>{updated}</time>
+</p>

@@ -1,0 +1,101 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, facts, unitTypes, rm, waLink, waMsg, tbc } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`please send me the full ${project.name} floor plan PDF.`);
+---
+
+<Layout
+  title="Haus on 15 Floor Plan | Unit Types & Sizes, SS15"
+  description="Haus on 15 floor plans: unit types from 690 to 980 sq ft in SS15 Subang Jaya. Compare layouts and get the full floor plan PDF on WhatsApp."
+  path="/floor-plans/"
+  crumb="Floor plans"
+  project
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="Floor plans"
+    h1="Haus on 15 floor plans"
+    lede={`Every ${project.name} unit falls between ${facts.sizeMinSqft} and ${facts.sizeMaxSqft} sq ft. Below is each layout we can share; the developer's full plan set comes as a PDF on request.`}
+    waMessage={waMessage}
+    ctaLabel="Send me the floor plan PDF"
+    showUpdated
+  />
+
+  <nav aria-label="Unit types" class="sticky top-[68px] z-30 bg-paper/95 backdrop-blur-md border-b border-line">
+    <ul class="wrap flex gap-2 overflow-x-auto py-3 text-[15px] font-semibold">
+      {unitTypes.map((u) => (
+        <li><a href={`#${u.id}`} class="block whitespace-nowrap rounded-full border border-line-strong px-4 py-2 hover:border-accent hover:text-accent">{u.name}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  {unitTypes.map((u, i) => (
+    <section id={u.id} aria-labelledby={`${u.id}-h`} class:list={["scroll-mt-[140px] py-[clamp(48px,7vw,88px)]", i % 2 === 1 && "bg-white border-y border-line"]}>
+      <div class="wrap grid gap-10 lg:grid-cols-[1.2fr_0.8fr] items-start">
+        <Img
+          src={u.image}
+          alt={`${project.name} ${u.name} floor plan (developer drawing)`}
+          width={1200}
+          height={900}
+          class="w-full h-auto rounded-card bg-white border border-line"
+          sizes="(min-width: 1024px) 60vw, 100vw"
+        />
+        <div>
+          <h2 id={`${u.id}-h`} class="text-[clamp(34px,4.6vw,54px)] leading-[1]">{project.name} {u.name}</h2>
+          <dl class="mt-6 grid grid-cols-2 gap-px bg-line rounded-card overflow-hidden border border-line">
+            <div class="bg-white p-4"><dt class="text-[13px] text-muted">Built-up</dt><dd class="font-semibold num">{u.sizeSqft ? `${u.sizeSqft} sq ft` : "To be confirmed"}</dd></div>
+            <div class="bg-white p-4"><dt class="text-[13px] text-muted">Bedrooms</dt><dd class="font-semibold">{tbc(u.bedrooms)}</dd></div>
+            <div class="bg-white p-4"><dt class="text-[13px] text-muted">Bathrooms</dt><dd class="font-semibold">{tbc(u.bathrooms)}</dd></div>
+            <div class="bg-white p-4"><dt class="text-[13px] text-muted">Indicative price</dt><dd class="font-semibold num">{u.fromPrice ? `From ${rm(u.fromPrice)}` : "On request"}</dd></div>
+          </dl>
+          <p class="mt-5 text-[15.5px] text-muted">
+            Layout names, sizes and room counts are being confirmed with the developer. Built-up areas are approximate
+            and subject to final survey.
+          </p>
+          <a href={waLink(waMsg(`please send me the ${project.name} ${u.name} floor plan.`))} target="_blank" rel="nofollow noopener noreferrer" class="mt-6 btn-ghost">
+            <Icon name="whatsapp-logo" size={18} /> Get the {u.name} plan
+          </a>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section aria-labelledby="read-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap prose-h">
+      <h2 id="read-h" class="!mt-0">Choosing between Haus on 15 layouts</h2>
+      <p>
+        With every unit under 1,000 sq ft, the choice is mostly about bedroom count and how you will use the space. A
+        smaller layout keeps the entry price down and suits a single owner or a one-tenant rental. A larger layout gives
+        a couple or small family room to grow, or lets an investor rent by the room.
+      </p>
+      <p>
+        Check the <a href={pages.price.path}>Haus on 15 price list</a> for each type, and the
+        <a href={pages.investment.path}>investment guide</a> if you plan to rent to students or young professionals.
+      </p>
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.price.path, title: "Haus on 15 price", text: "Indicative prices for each unit type, updated monthly." },
+      { href: pages.showroom.path, title: "See the show units", text: "Book a sales gallery viewing to walk through the layouts in person." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Get the full Haus on 15 floor plan PDF"
+    enquiries={[
+      { label: "Full floor plan PDF", msg: waMessage },
+      { label: "Which units are still available", msg: waMsg(`which ${project.name} unit types and floors are still available?`) },
+      { label: "Book a show unit viewing", msg: waMsg(`I'd like to book a ${project.name} show unit viewing.`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>

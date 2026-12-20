@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { primaryNav, pages } from "../config/pages";
+---
+
+<Layout title="Page not found | Haus on 15" description="This page does not exist. Find Haus on 15 floor plans, facilities, location and FAQs from the links below." path="/404/" noindex>
+  <section class="bg-[#f2f1ea]">
+    <div class="wrap-wide py-[clamp(64px,9vw,140px)]">
+      <h1 class="text-[clamp(44px,6vw,80px)] font-medium leading-[1] tracking-[-0.02em] text-[#12161d]">Page not found</h1>
+      <p class="mt-5 max-w-prose text-[17px] text-ink-soft">The page you wanted is not here. Try one of these instead.</p>
+      <ul class="mt-8 flex flex-wrap gap-3">
+        {[pages.home, ...primaryNav].map((p) => <li><a href={p.path} class="inline-flex rounded-full border border-ink px-5 py-2.5 text-[14px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper">{p.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Layout>

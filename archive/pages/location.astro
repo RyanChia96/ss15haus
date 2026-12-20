@@ -1,0 +1,177 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import RouteLine from "../components/RouteLine.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, facts, places, waMsg } from "../config/site";
+import type { Place } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`could you send me the ${project.name} location map and directions?`);
+
+const groups: { title: Place["group"]; icon: string }[] = [
+  { title: "Transit", icon: "train" },
+  { title: "Universities", icon: "graduation-cap" },
+  { title: "Shopping", icon: "storefront" },
+  { title: "Healthcare", icon: "first-aid" },
+  { title: "Roads", icon: "car" },
+];
+
+const routeStops = places.filter((p) => p.group === "Transit" || p.group === "Universities");
+
+// Map loads only on request: keeps third-party scripts and cookies off the page.
+const mapSrc = "https://www.google.com/maps?q=SS15+LRT+Station,+Subang+Jaya&z=16&output=embed";
+
+const faqs = [
+  {
+    q: `How far is ${project.name} from SS15 LRT?`,
+    a: `${project.name} is about 500 m from SS15 LRT station on the Kelana Jaya Line, roughly a 6 to 7 minute walk at an easy pace.`,
+  },
+  {
+    q: `Where exactly is ${project.name}?`,
+    a: `${project.name} is being built on the former Taylor's College campus in SS15, Subang Jaya, Selangor.`,
+  },
+  {
+    q: `Is ${project.name} near Taylor's University and Sunway University?`,
+    a: `Yes, it is in the same part of Subang Jaya as several universities and colleges, including Taylor's, INTI, SEGi, Sunway University and Monash University Malaysia. Exact travel times depend on route and traffic.`,
+  },
+];
+---
+
+<Layout
+  title="SS15 LRT: Haus on 15 Location, Distances & Map"
+  description="Haus on 15 is about 500 m from SS15 LRT. Location guide to SS15 Subang Jaya: universities, malls, hospitals and highways nearby, with a map."
+  path="/location/"
+  crumb="Location"
+  faqs={faqs}
+  project
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="Location"
+    h1="SS15 LRT and the Haus on 15 location"
+    lede={`${project.name} sits on the former Taylor's College campus in SS15, Subang Jaya, about 500 m from SS15 LRT station. Below are the distances that matter day to day, plus a map.`}
+    waMessage={waMessage}
+    ctaLabel="Send me the location map"
+  />
+
+  <section aria-labelledby="route-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap grid gap-10 lg:grid-cols-[1fr_1fr] items-start">
+      <div>
+        <h2 id="route-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">A condo near SS15 LRT</h2>
+        <p class="mt-4 text-ink-soft max-w-prose">
+          SS15 station is on the Kelana Jaya Line, so residents can ride to the city without driving. From
+          {" "}{project.name} it is about {facts.lrtDistance.replace("about ", "")} on foot, a walk of roughly six to seven minutes.
+          SS15 itself is busy, with cafés, food streets and tuition centres packed into its shoplots.
+        </p>
+        <Img
+          src="/assets/mood-lrt-walk.webp"
+          kind="mood"
+          alt="AI-generated illustration of an elevated light-rail line above a city street at dusk. It is not SS15 station or Haus on 15."
+          width={1200}
+          height={800}
+          class="reveal mt-8 w-full h-auto rounded-card object-cover"
+          sizes="(min-width: 1024px) 45vw, 100vw"
+        />
+      </div>
+      <div class="card p-6 sm:p-8">
+        <h3 class="text-[24px] mb-6">From Haus on 15 to campus</h3>
+        <RouteLine stops={routeStops} />
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="dist-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap">
+      <h2 id="dist-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">Distances from Haus on 15 in SS15 Subang Jaya</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {groups.map((g) => {
+          const items = places.filter((p) => p.group === g.title);
+          return (
+            <div class="rounded-card border border-line p-6">
+              <h3 class="font-sans text-[16px] font-semibold flex items-center gap-2"><Icon name={g.icon} size={20} class="text-accent" /> {g.title}</h3>
+              <table class="mt-4 w-full text-[15px]">
+                <caption class="sr-only">{g.title} near {project.name}: distance, walking and driving time</caption>
+                <thead class="sr-only"><tr><th scope="col">Place</th><th scope="col">Distance</th><th scope="col">Walk</th><th scope="col">Drive</th></tr></thead>
+                <tbody>
+                  {items.map((p) => (
+                    <tr class="align-top">
+                      <th scope="row" class="py-2 pr-3 text-left font-normal">{p.name}</th>
+                      <td class="py-2 text-right text-muted whitespace-nowrap">
+                        {p.distance ?? "TBC"}
+                        {p.walk && <span class="block text-[13px]">{p.walk} walk</span>}
+                        {p.drive && <span class="block text-[13px]">{p.drive} drive</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })}
+        <div class="rounded-card bg-accent-tint p-6 flex flex-col justify-between gap-4">
+          <p class="text-[15.5px] text-ink-soft">
+            Distances are approximate and for reference only. Distances marked TBC are being measured from the site and
+            will be added here.
+          </p>
+          <a href={pages.investment.path} class="link font-semibold">Why university demand matters for renting</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="map-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap">
+      <h2 id="map-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">Map of SS15 Subang Jaya</h2>
+      <div class="mt-8 relative rounded-card overflow-hidden border border-line bg-paper-2 aspect-[4/3] md:aspect-[16/7]" data-map>
+        <button type="button" class="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center p-6 hover:bg-paper transition-colors" data-map-load>
+          <Icon name="map-pin" size={36} class="text-accent" />
+          <span class="font-display text-[26px] font-semibold">Show the map</span>
+          <span class="text-[14px] text-muted max-w-[40ch]">Loads Google Maps, centred on SS15 LRT station. Google may set cookies.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="lfaq-h" class="pb-[clamp(48px,7vw,88px)]">
+    <div class="wrap max-w-[860px] !mx-0 lg:!mx-auto">
+      <h2 id="lfaq-h" class="text-[clamp(30px,4vw,46px)] leading-[1] mb-8">Location questions</h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.investment.path, title: "Student rental demand", text: "How the nearby universities shape rental demand around SS15." },
+      { href: pages.showroom.path, title: "Visit the showroom", text: "Book a sales gallery viewing and see the area for yourself." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Get directions and a site visit"
+    enquiries={[
+      { label: "Location map and directions", msg: waMessage },
+      { label: "Book a showroom viewing", msg: waMsg(`I'd like to book a ${project.name} showroom viewing.`) },
+      { label: "Latest price list", msg: waMsg(`please send me the latest ${project.name} price list.`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>
+
+<script define:vars={{ mapSrc }}>
+  document.querySelector("[data-map-load]")?.addEventListener("click", (e) => {
+    const wrap = document.querySelector("[data-map]");
+    const iframe = document.createElement("iframe");
+    iframe.src = mapSrc;
+    iframe.title = "Map of SS15, Subang Jaya";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    iframe.className = "absolute inset-0 w-full h-full border-0";
+    wrap.appendChild(iframe);
+    e.currentTarget.remove();
+  });
+</script>

@@ -1,0 +1,123 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, developer, facts, pricing, rival, rm, tbc, waMsg } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`I'm comparing ${project.name} with ${rival.name}. Could you help me compare them?`);
+
+const rows: [string, string, string][] = [
+  ["Developer", developer.name, tbc(rival.developer)],
+  ["Tenure", facts.tenure, tbc(rival.tenure)],
+  ["Units", `${facts.units} in ${facts.towers} towers`, tbc(rival.units)],
+  ["Unit sizes", `${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft`, tbc(rival.sizes)],
+  ["Indicative price", rm(pricing.fromPrice) ? `From ${rm(pricing.fromPrice)}` : "On request", tbc(rival.fromPrice)],
+  ["Distance to SS15 LRT", facts.lrtDistance, tbc(rival.lrtDistance)],
+  ["Completion", tbc(facts.completion), tbc(rival.completion)],
+  ["Sales status", facts.timeline.status, tbc(rival.status)],
+];
+
+const faqs = [
+  {
+    q: `What new condos are there in SS15?`,
+    a: `Two new projects SS15 buyers often compare are ${project.name}, a freehold serviced residence by ${developer.name} about 500 m from SS15 LRT, and ${rival.name}. Compare tenure, unit sizes, price per square foot and walking distance to the LRT before choosing.`,
+  },
+  {
+    q: `Which is better, ${project.name} or ${rival.name}?`,
+    a: `Neither is better for everyone. The right choice depends on the unit size you need, your budget, tenure and how far you are willing to walk to the LRT. Use the table on this page and visit both sales galleries before deciding.`,
+  },
+];
+---
+
+<Layout
+  title="SS15 Condo: Haus on 15 vs The Grand Subang Jaya"
+  description="Comparing SS15 condos? Haus on 15 vs The Grand Subang Jaya SS15 side by side: tenure, sizes, price, LRT distance and who each suits."
+  path="/haus-on-15-vs-the-grand-subang/"
+  crumb="vs The Grand Subang"
+  faqs={faqs}
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="vs The Grand Subang"
+    h1="SS15 condo compared: Haus on 15 vs The Grand Subang Jaya SS15"
+    lede="Two new SS15 projects, side by side. We market Haus on 15, so we keep this to published facts and mark anything we have not verified as to be confirmed."
+    waMessage={waMessage}
+    ctaLabel="Help me compare"
+  />
+
+  <section aria-labelledby="cmp-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap">
+      <h2 id="cmp-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">SS15 new condo comparison table</h2>
+      <div class="mt-8 card overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-[15.5px]">
+          <caption class="sr-only">{project.name} compared with {rival.name}</caption>
+          <thead class="bg-paper-2 text-[14px] text-muted">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold w-[30%]"><span class="sr-only">Item</span></th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink">{project.name}</th>
+              <th scope="col" class="px-5 py-4 font-semibold text-ink">{rival.name}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {rows.map(([k, a, b]) => (
+              <tr>
+                <th scope="row" class="px-5 py-4 font-semibold">{k}</th>
+                <td class="px-5 py-4">{a}</td>
+                <td class:list={["px-5 py-4", b === "To be confirmed" && "text-muted"]}>{b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-[14px] text-muted max-w-prose">
+        {project.name} details from public sources as of {pricing.updated}. Details for {rival.name} are shown only once
+        verified from its developer's published material. Check both with each developer before you book.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="choose-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap prose-h">
+      <h2 id="choose-h" class="!mt-0">How to choose an SS15 condo</h2>
+      <p>Whichever project you lean towards, ask these five questions before you book:</p>
+      <ul>
+        <li><strong>How will you get around?</strong> If you will use the LRT daily, walk the route from each site to SS15 station yourself.</li>
+        <li><strong>Do you need space or a lower entry price?</strong> {project.name} units run from {facts.sizeMinSqft} to {facts.sizeMaxSqft} sq ft. Compare built-up and price per square foot, not just the headline price.</li>
+        <li><strong>Freehold or leasehold?</strong> Confirm the tenure and title type of each project in writing.</li>
+        <li><strong>Who will live next door?</strong> {project.name} shares its site with purpose-built student accommodation. Ask each developer what else is on site.</li>
+        <li><strong>When do you need the keys?</strong> Compare expected completion dates and the payment schedule.</li>
+      </ul>
+      <p>
+        For our full view of the pros and cons, read the <a href={pages.review.path}>Haus on 15 review</a>. For walking times
+        and nearby amenities, see the <a href={pages.location.path}>SS15 location guide</a>.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="cfaq-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap max-w-[860px] !mx-0 lg:!mx-auto">
+      <h2 id="cfaq-h" class="text-[clamp(30px,4vw,46px)] leading-[1] mb-8">SS15 condo questions</h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.price.path, title: "Haus on 15 price", text: "Indicative prices by unit type to compare against other SS15 projects." },
+      { href: pages.floorPlans.path, title: "Haus on 15 floor plans", text: "Layouts and sizes to compare like for like." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Compare SS15 condos with Chloe"
+    enquiries={[
+      { label: "Help me compare SS15 projects", msg: waMessage },
+      { label: "Haus on 15 price list", msg: waMsg(`please send me the latest ${project.name} price list.`) },
+      { label: "Book a Haus on 15 viewing", msg: waMsg(`I'd like to book a ${project.name} showroom viewing.`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>

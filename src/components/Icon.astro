@@ -1,0 +1,24 @@
+---
+// Inlines a Phosphor icon (regular weight) at build time. No runtime JS.
+import fs from "node:fs";
+import path from "node:path";
+
+interface Props {
+  name: string;
+  class?: string;
+  size?: number;
+}
+const { name, class: cls = "", size = 20 } = Astro.props;
+const file = path.join(
+  process.cwd(),
+  "node_modules/@phosphor-icons/core/assets/regular",
+  `${name}.svg`,
+);
+const raw = fs.readFileSync(file, "utf8");
+const svg = raw.replace(
+  "<svg ",
+  `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="currentColor" class="${cls}" `,
+);
+---
+
+<Fragment set:html={svg} />

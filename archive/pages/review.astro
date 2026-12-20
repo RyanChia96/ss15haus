@@ -1,0 +1,137 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import Icon from "../components/Icon.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, developer, facts, waMsg } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`I've read your ${project.name} review. Could you help me decide if it suits me?`);
+
+const pros = [
+  { t: "Walkable to the LRT", d: `About 500 m to SS15 LRT station.` },
+  { t: "Freehold land", d: `The land is freehold, so there is no lease to run down.` },
+  { t: "University precinct", d: `Taylor's, INTI, SEGi, Sunway and Monash are all in the Subang Jaya area, which keeps rental demand from students and young staff steady.` },
+  { t: "Lower entry price", d: `Units of ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft keep the total price lower than a large family condo in the same area.` },
+  { t: "Established developer", d: `${developer.name}. Buyers can look at the developers' completed projects before deciding.` },
+];
+
+const cons = [
+  { t: "Shared with student housing", d: `The site also has purpose-built student accommodation. Some owner-occupiers prefer a purely residential block, so ask how the two are separated.` },
+  { t: "Dense, busy neighbourhood", d: `${facts.units} units on ${facts.landAcres} acres in SS15, where traffic and parking are tight at peak times. It is not a quiet address.` },
+  { t: "Small for families", d: `Nothing exceeds ${facts.sizeMaxSqft} sq ft. A growing family may outgrow even the largest layout.` },
+  { t: "Serviced residence title", d: `Serviced residences are often on commercial-titled land, which can mean different utility tariffs and assessment rates from a residential condo. The title type here is still being confirmed.` },
+  { t: "Years to completion", d: `Groundbreaking was ${facts.timeline.groundbreaking}. You pay progressively and wait for vacant possession; the completion date is not yet confirmed.` },
+];
+
+const faqs = [
+  {
+    q: `Is ${project.name} worth buying?`,
+    a: `It suits buyers who value being able to walk to SS15 LRT, want freehold land and plan to live in a compact unit or rent near the universities. It is a weaker fit for families who need space, or for anyone who wants a quiet, purely residential block.`,
+  },
+  {
+    q: `Is ${project.name} good for own stay?`,
+    a: `Yes for singles, couples and young professionals who commute by LRT. Larger families should check the biggest layout carefully, as every unit is under 1,000 sq ft.`,
+  },
+  {
+    q: `Is ${project.name} a good investment?`,
+    a: `Rental demand around SS15 is driven by students and staff from nearby universities. Returns depend on your purchase price, rent achieved, fees and vacancy, so work out an estimate with your own numbers before buying.`,
+  },
+];
+---
+
+<Layout
+  title="Haus on 15 Review: Pros, Cons & Who It Suits"
+  description="Haus on 15 review: an independent agent's balanced look at the pros and cons, who the SS15 serviced residence suits and who should look elsewhere."
+  path="/review/"
+  crumb="Review"
+  faqs={faqs}
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="Review"
+    h1="Haus on 15 review"
+    lede="Is Haus on 15 worth it? For some buyers, clearly yes. For others, no. We earn a commission when units sell, so weigh our view with that in mind. We've still tried to be straight about the downsides."
+    waMessage={waMessage}
+    ctaLabel="Ask Chloe a question"
+  />
+
+  <section aria-labelledby="pc-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap">
+      <h2 id="pc-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">Pros and cons of Haus on 15</h2>
+      <div class="mt-8 grid gap-4 lg:grid-cols-2">
+        <div class="card p-6 sm:p-8">
+          <h3 class="text-[28px] flex items-center gap-2"><Icon name="check" size={24} class="text-accent" /> What works</h3>
+          <ul class="mt-5 grid gap-5">
+            {pros.map((p) => (
+              <li>
+                <p class="font-semibold">{p.t}</p>
+                <p class="mt-1 text-[15.5px] text-ink-soft leading-[1.6]">{p.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="rounded-card bg-graphite text-graphite-text p-6 sm:p-8">
+          <h3 class="text-[28px] text-graphite-text flex items-center gap-2"><Icon name="warning" size={24} class="text-accent-bright" /> What to weigh up</h3>
+          <ul class="mt-5 grid gap-5">
+            {cons.map((c) => (
+              <li>
+                <p class="font-semibold">{c.t}</p>
+                <p class="mt-1 text-[15.5px] text-graphite-muted leading-[1.6]">{c.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="fit-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap prose-h">
+      <h2 id="fit-h" class="!mt-0">Who Haus on 15 suits</h2>
+      <ul>
+        <li>Young professionals and couples who commute by LRT and want to live in SS15.</li>
+        <li>Investors targeting students, lecturers and staff from nearby universities.</li>
+        <li>Parents buying a unit for a child studying in Subang Jaya, to rent out after graduation.</li>
+        <li>Buyers who want freehold land and a new building over an older subsale condo.</li>
+      </ul>
+      <h2>Who should look elsewhere</h2>
+      <ul>
+        <li>Families who need three generously sized bedrooms or more than 1,000 sq ft.</li>
+        <li>Buyers who want a quiet, low-density, purely residential development.</li>
+        <li>Anyone who needs to move in soon. This is a new launch with years of construction ahead.</li>
+        <li>Investors relying on a guaranteed return. Rental income here is not guaranteed.</li>
+      </ul>
+      <p>
+        Comparing options in SS15? See our <a href={pages.compare.path}>Haus on 15 vs The Grand Subang Jaya SS15 comparison</a>,
+        or check the <a href={pages.location.path}>SS15 location guide</a> for daily convenience.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="rfaq-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap max-w-[860px] !mx-0 lg:!mx-auto">
+      <h2 id="rfaq-h" class="text-[clamp(30px,4vw,46px)] leading-[1] mb-8">Is Haus on 15 worth it? Quick answers</h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.investment.path, title: "Haus on 15 investment guide", text: "Rental demand, the student accommodation on site and how to estimate yield." },
+      { href: pages.price.path, title: "Haus on 15 price", text: "What each unit type costs and what changes the price." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Talk it through with Chloe"
+    enquiries={[
+      { label: "Does Haus on 15 suit my budget?", msg: waMsg(`does ${project.name} suit my budget? I'd like to talk it through.`) },
+      { label: "Own stay or rent out: which unit?", msg: waMsg(`which ${project.name} unit type would you suggest for my plans?`) },
+      { label: "Latest price list", msg: waMsg(`please send me the latest ${project.name} price list.`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>

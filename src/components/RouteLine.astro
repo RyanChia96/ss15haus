@@ -1,0 +1,27 @@
+---
+// Transit-style route line: the site's one signature motif. Starts at the
+// project, first stop is the LRT. Draws in on scroll (CSS only).
+import { project } from "../config/site";
+import type { Place } from "../config/site";
+interface Props { stops: Place[]; dark?: boolean }
+const { stops, dark = false } = Astro.props;
+---
+
+<ol class="relative pl-10">
+  <span aria-hidden="true" class:list={["absolute left-[13px] top-3 bottom-3 w-[3px] rounded-full", dark ? "bg-graphite-2" : "bg-paper-2"]}></span>
+  <span aria-hidden="true" class="route-draw absolute left-[13px] top-3 bottom-3 w-[3px] rounded-full bg-accent"></span>
+  <li class="relative pb-7">
+    <span aria-hidden="true" class="absolute -left-10 top-0.5 w-[29px] h-[29px] rounded-full bg-accent ring-4 ring-accent/20"></span>
+    <p class:list={["font-display text-[24px] font-bold leading-none", dark ? "text-graphite-text" : "text-ink"]}>{project.name}</p>
+    <p class:list={["text-[14px] mt-1", dark ? "text-graphite-muted" : "text-muted"]}>Former Taylor's College campus, SS15</p>
+  </li>
+  {stops.map((s) => (
+    <li class="relative pb-6 last:pb-0">
+      <span aria-hidden="true" class:list={["absolute -left-[33px] top-1 w-[15px] h-[15px] rounded-full border-[3px] border-accent", dark ? "bg-graphite" : "bg-paper"]}></span>
+      <p class:list={["text-[17px] font-semibold leading-snug", dark ? "text-graphite-text" : "text-ink"]}>{s.name}</p>
+      <p class:list={["text-[14px] num", dark ? "text-graphite-muted" : "text-muted"]}>
+        {s.distance ? `${s.distance}${s.walk ? `, ${s.walk} walk` : ""}` : "Distance to be confirmed"}
+      </p>
+    </li>
+  ))}
+</ol>

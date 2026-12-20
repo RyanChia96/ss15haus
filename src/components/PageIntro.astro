@@ -1,0 +1,32 @@
+---
+// Inner-page header: breadcrumb, H1 (primary keyword), short lede, one CTA.
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Updated from "./Updated.astro";
+import Icon from "./Icon.astro";
+import { waLink } from "../config/site";
+
+interface Props {
+  crumb: string;
+  h1: string;
+  lede: string;
+  waMessage: string;
+  ctaLabel?: string;
+  showUpdated?: boolean;
+}
+const { crumb, h1, lede, waMessage, ctaLabel = "WhatsApp Chloe", showUpdated = false } = Astro.props;
+---
+
+<section class="border-b border-line">
+  <div class="wrap pt-8 pb-12 md:pt-10 md:pb-16">
+    <Breadcrumbs label={crumb} />
+    <h1 class="mt-6 text-[clamp(40px,6.4vw,72px)] leading-[0.98] font-bold max-w-[18ch]">{h1}</h1>
+    <p class="mt-5 text-[clamp(17px,1.6vw,20px)] leading-[1.55] text-ink-soft max-w-[58ch]">{lede}</p>
+    <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <a href={waLink(waMessage)} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary">
+        <Icon name="whatsapp-logo" size={18} /> {ctaLabel}
+      </a>
+      {showUpdated && <Updated />}
+      <slot />
+    </div>
+  </div>
+</section>

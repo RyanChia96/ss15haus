@@ -1,0 +1,138 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import Icon from "../components/Icon.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, developer, agent, gallery, tbc, waLink, waMsg } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`I'd like to book a ${project.name} showroom viewing. When are you available?`);
+
+const steps = [
+  { icon: "whatsapp-logo", title: "Message Chloe", text: "Tell her the days that suit you and which unit types you want to see." },
+  { icon: "calendar", title: "Confirm a time", text: "Chloe arranges the appointment with the sales gallery and confirms by WhatsApp." },
+  { icon: "map-pin", title: "Meet at the gallery", text: "She meets you there, walks you through the show units and answers questions." },
+  { icon: "key", title: "Decide in your own time", text: "Take the price list and plans home. There is no obligation to book." },
+];
+
+const faqs = [
+  {
+    q: `Where is the ${project.name} showroom?`,
+    a: gallery.address
+      ? `The ${project.name} sales gallery is at ${gallery.address}. Message us to book a time before you go.`
+      : `The sales gallery address will be added here once confirmed. Message Chloe and she will send the location with your appointment.`,
+  },
+  {
+    q: `Do I need an appointment to view ${project.name}?`,
+    a: `Book ahead so someone is free to take you through the units and the current price list. Chloe can arrange it for you.`,
+  },
+  {
+    q: `Is this the developer's sales gallery?`,
+    a: `No. The sales gallery belongs to ${developer.name}. ${agent.name} is an independent registered negotiator who books viewings and accompanies buyers there.`,
+  },
+];
+---
+
+<Layout
+  title="Haus on 15 Showroom: Book a Viewing in Subang"
+  description="Book a Haus on 15 showroom viewing in Subang Jaya with independent agent Chloe Tan. How visits work, what to ask, and no obligation to buy."
+  path="/showroom/"
+  crumb="Showroom"
+  faqs={faqs}
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="Showroom"
+    h1="Haus on 15 showroom viewing"
+    lede={`See the ${project.name} show units at the developer's sales gallery, with ${agent.name} as your agent. She books the visit, meets you there and stays on your side of the table.`}
+    waMessage={waMessage}
+    ctaLabel="Book a viewing"
+  />
+
+  <section aria-labelledby="how-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap">
+      <h2 id="how-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">How a viewing works</h2>
+      <ol class="mt-10 grid gap-8 md:grid-cols-2">
+        {steps.map((s) => (
+          <li class="reveal flex gap-5">
+            <span class="flex-none w-12 h-12 rounded-full bg-accent-tint text-accent flex items-center justify-center"><Icon name={s.icon} size={22} /></span>
+            <div>
+              <h3 class="text-[24px] leading-tight">{s.title}</h3>
+              <p class="mt-1.5 text-ink-soft">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="gal-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap grid gap-10 lg:grid-cols-[1fr_1fr] items-start">
+      <div class="prose-h">
+        <h2 id="gal-h" class="!mt-0">The Gamuda Land sales gallery for Haus on 15</h2>
+        <p>
+          The show units and sales gallery are run by {developer.name}, not by this website. We do not operate the
+          gallery and cannot change its opening hours, but we can book your visit and come with you.
+        </p>
+        <p>
+          Having your own agent costs you nothing. Chloe can compare unit types and floors with you, explain the
+          payment schedule, and follow up with the developer after your visit.
+        </p>
+      </div>
+      <dl class="rounded-card bg-graphite text-graphite-text p-6 sm:p-8 grid gap-5">
+        <div><dt class="text-[14px] text-graphite-muted">Sales gallery</dt><dd class="text-[18px] font-semibold mt-0.5">{tbc(gallery.name)}</dd></div>
+        <div><dt class="text-[14px] text-graphite-muted">Address</dt><dd class="text-[18px] font-semibold mt-0.5">{tbc(gallery.address)}</dd></div>
+        <div><dt class="text-[14px] text-graphite-muted">Opening hours</dt><dd class="text-[18px] font-semibold mt-0.5">{tbc(gallery.hours)}</dd></div>
+        <a href={waLink(waMessage)} target="_blank" rel="nofollow noopener noreferrer" class="btn-primary mt-2 justify-self-start">
+          <Icon name="whatsapp-logo" size={18} /> Book a viewing
+        </a>
+      </dl>
+    </div>
+  </section>
+
+  <section aria-labelledby="ask-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap prose-h">
+      <h2 id="ask-h" class="!mt-0">What to ask at the showroom</h2>
+      <ul>
+        <li>Which units are still available in Block A, by type and floor?</li>
+        <li>What rebate or booking package applies this month, and what are its conditions?</li>
+        <li>What is the land title type, and the expected maintenance fee per square foot?</li>
+        <li>How is the student accommodation separated from the serviced residences?</li>
+        <li>How many car parks come with the unit, and what is the expected completion date?</li>
+      </ul>
+      <p>
+        Prepare beforehand with the <a href={pages.floorPlans.path}>Haus on 15 floor plans</a> and the
+        <a href={pages.price.path}>latest Haus on 15 price</a> guide.
+      </p>
+      <p class="text-[15px] text-muted">
+        We never ask for payment through this website. Any booking fee is paid to the developer under its own terms.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="sfaq-h" class="pb-[clamp(48px,7vw,88px)]">
+    <div class="wrap max-w-[860px] !mx-0 lg:!mx-auto">
+      <h2 id="sfaq-h" class="text-[clamp(30px,4vw,46px)] leading-[1] mb-8">Showroom questions</h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.location.path, title: "Getting to SS15", text: "Distances from SS15 LRT and how the area connects." },
+      { href: pages.faq.path, title: "Haus on 15 FAQ", text: "Answers to the most common questions before you visit." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Book your Haus on 15 viewing"
+    enquiries={[
+      { label: "Book a showroom viewing", msg: waMessage },
+      { label: "Weekend viewing slots", msg: waMsg(`do you have a weekend slot for a ${project.name} showroom viewing?`) },
+      { label: "Send the price list before my visit", msg: waMsg(`please send me the ${project.name} price list before my showroom visit.`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>

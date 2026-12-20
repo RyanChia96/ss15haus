@@ -1,0 +1,29 @@
+---
+import Layout from "./Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  lastUpdated: string;
+  path: string;
+  crumb: string;
+}
+const { title, description, heading, lastUpdated, path, crumb } = Astro.props;
+---
+
+<Layout title={title} description={description} path={path} crumb={crumb}>
+  <section class="bg-[#f2f1ea]">
+    <div class="wrap-wide py-[clamp(48px,6vw,88px)]">
+      <Breadcrumbs label={crumb} />
+      <h1 class="mt-6 text-[clamp(40px,5vw,64px)] font-medium leading-[1.05] tracking-[-0.02em] text-[#12161d]">{heading}</h1>
+      <p class="mt-4 text-[14px] text-muted">Last updated: {lastUpdated}</p>
+    </div>
+  </section>
+  <div class="wrap-wide py-[clamp(48px,6vw,88px)]">
+    <div class="max-w-[760px] flex flex-col gap-12 text-[16.5px] leading-[1.75] text-ink-soft [&_h2]:text-[clamp(24px,2.2vw,30px)] [&_h2]:font-medium [&_h2]:leading-tight [&_h2]:tracking-[-0.01em] [&_h2]:text-[#12161d] [&_h2]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2 [&_a]:link [&_strong]:text-ink [&_.bg-paper]:bg-[#f2f1ea]">
+      <slot />
+    </div>
+  </div>
+</Layout>

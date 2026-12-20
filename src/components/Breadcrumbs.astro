@@ -1,0 +1,13 @@
+---
+import { pages } from "../config/pages";
+interface Props { label: string }
+const { label } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="text-[14px] text-muted">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <li><a href={pages.home.path} class="hover:text-ink underline-offset-2 hover:underline">Haus on 15</a></li>
+    <li aria-hidden="true">/</li>
+    <li aria-current="page" class="text-ink">{label}</li>
+  </ol>
+</nav>

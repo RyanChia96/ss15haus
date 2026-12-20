@@ -1,0 +1,87 @@
+---
+import {
+  project,
+  developer,
+  agency,
+  agent,
+  facts,
+  independenceNotice,
+  permitNotice,
+  materialsNotice,
+  registerUrl,
+} from "../config/site";
+import { exploreNav, pages } from "../config/pages";
+import Wordmark from "./Wordmark.astro";
+
+interface Props {
+  explore?: readonly { path: string; label: string }[];
+  materials?: string;
+  logo?: { src: string; width: number; height: number };
+}
+const { explore = exploreNav, materials = materialsNotice, logo } = Astro.props;
+const year = new Date().getFullYear();
+const devLine = developer.legalEntity
+  ? `${developer.legalEntity}${developer.companyNo ? ` (${developer.companyNo})` : ""}`
+  : developer.name;
+---
+
+<footer class="bg-graphite text-graphite-text pt-[clamp(56px,7vw,96px)] pb-28 lg:pb-12">
+  <div class="wrap-wide">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.2fr_0.7fr_1fr_1.4fr] lg:gap-16 pb-10">
+      <div>
+        {logo ? <img src={logo.src} width={logo.width} height={logo.height} alt={project.name} class="block h-auto" /> : <Wordmark dark />}
+        <p class="mt-5 text-[15px] leading-[1.65] text-graphite-muted max-w-[36ch]">
+          An independent guide to {project.name}, a {facts.tenure.toLowerCase()} serviced
+          residence in SS15, Subang Jaya, by {developer.name}.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-sans text-[14px] font-semibold text-graphite-text mb-4">Explore</h2>
+        <ul class="flex flex-col gap-2.5 text-[15px] text-graphite-muted">
+          {explore.map((p) => (
+            <li><a href={p.path} class="hover:text-accent-bright">{p.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-sans text-[14px] font-semibold text-graphite-text mb-4">Marketed by</h2>
+        <ul class="flex flex-col gap-2 text-[15px] text-graphite-muted">
+          <li class="text-graphite-text">{agent.name} · {agent.ren}</li>
+          <li>{agency.name}{agency.companyNo ? ` (${agency.companyNo})` : ""}</li>
+          <li>Registered Estate Agency, BOVAEP {agency.licence}</li>
+          <li class="leading-[1.55] pt-1">{agency.address}</li>
+          <li class="pt-1"><a href={`tel:${agent.phoneHref}`} class="hover:text-accent-bright num">{agent.phoneDisplay}</a></li>
+          <li><a href={`mailto:${agent.email}`} class="hover:text-accent-bright break-all">{agent.email}</a></li>
+          <li class="pt-1">
+            <a href={registerUrl} target="_blank" rel="nofollow noopener noreferrer" class="underline underline-offset-2 hover:text-accent-bright">Verify on the BOVAEP register</a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-sans text-[14px] font-semibold text-graphite-text mb-4">Project governance</h2>
+        <p class="text-[12.5px] leading-[1.6] text-graphite-muted mb-3">
+          Developer: <span class="text-graphite-text">{devLine}</span><br />{permitNotice}
+        </p>
+        <p class="text-[12.5px] leading-[1.6] text-graphite-muted">{materials}</p>
+      </div>
+    </div>
+
+    <!-- Who this site is, and who it is not. -->
+    <div class="border-t border-line-dark pt-8 text-[14px] leading-[1.7] text-graphite-muted">
+      <h2 class="font-sans text-[14px] font-semibold text-graphite-text mb-2">Independent agency disclaimer</h2>
+      <p>{independenceNotice}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-4 justify-between items-center border-t border-line-dark mt-8 pt-8 text-[14px] text-graphite-muted">
+      <span>© {year} {agent.name}, {agency.name}. Not the official developer website.</span>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a href={pages.about.path} class="underline hover:text-accent-bright">About</a></li>
+        <li><a href={pages.terms.path} class="underline hover:text-accent-bright">Terms of Use</a></li>
+        <li><a href={pages.privacy.path} class="underline hover:text-accent-bright">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

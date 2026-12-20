@@ -1,0 +1,97 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, developer, agency, agent, facts, pricing, rm, waMsg } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`I have a question about ${project.name}.`);
+const fromPrice = rm(pricing.fromPrice);
+
+// Short, self-contained answers: written to be quotable in Google's
+// "People also ask" and AI Overviews. Every answer reads correctly alone.
+const groups = [
+  {
+    title: "About the project",
+    faqs: [
+      { q: `What is ${project.name}?`, a: `${project.name} is a freehold serviced residence in SS15, Subang Jaya, by ${developer.name}. It has ${facts.towers} towers of ${facts.storeys} storeys with ${facts.units} residential units of ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft, plus purpose-built student accommodation and a small retail podium.` },
+      { q: `Who is the developer of ${project.name}?`, a: `${project.name} is developed by ${developer.name}. This website is run by an independent agent, not by the developer.` },
+      { q: `Is ${project.name} freehold?`, a: `Yes. If you're after a freehold condo in Subang Jaya, ${project.name} qualifies. Confirm the tenure and title details in the Sale and Purchase Agreement before you sign.` },
+      { q: `Is ${project.name} a serviced residence or a condo?`, a: `${project.name} is a serviced residence in Subang Jaya rather than a conventional condominium. Serviced residences are often built on commercial-titled land, which can affect utility tariffs and assessment rates. The title type for ${project.name} is still being confirmed.` },
+      { q: `Where is ${project.name} located?`, a: `${project.name} is on the former Taylor's College campus in SS15, Subang Jaya, Selangor, about 500 m from SS15 LRT station.` },
+    ],
+  },
+  {
+    title: "Price and units",
+    faqs: [
+      { q: `What is the ${project.name} price?`, a: fromPrice ? `${project.name} starts from ${fromPrice} as of ${pricing.updated}, indicative and subject to developer confirmation.` : `Prices vary by unit type and floor and change as units sell. Ask for the current price list on WhatsApp for figures dated this month.` },
+      { q: `What unit sizes are available at ${project.name}?`, a: `Units range from ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft. Final layout names and room counts are being confirmed with the developer.` },
+      { q: `Which blocks are still available?`, a: `Block B is sold out. Block A is open for sale as of ${pricing.updated}.` },
+      { q: `Is there a bumiputera quota at ${project.name}?`, a: `The bumiputera quota for ${project.name} has not been published yet. Ask Chloe and she will pass on the developer's answer.` },
+      { q: `How many car parks come with each unit?`, a: `The developer has not confirmed the car park allocation per unit. We'll add it here once it's published.` },
+    ],
+  },
+  {
+    title: "Timeline and costs",
+    faqs: [
+      { q: `When was ${project.name} launched?`, a: `The official launch of ${project.name} was on ${facts.timeline.officialLaunch}. Groundbreaking took place in ${facts.timeline.groundbreaking}.` },
+      { q: `When will ${project.name} be completed?`, a: facts.completion ? `Expected completion is ${facts.completion}, subject to the developer's schedule.` : `No completion date has been published yet. Ask at the showroom for the developer's expected timeline.` },
+      { q: `What is the maintenance fee for ${project.name}?`, a: facts.maintenanceFee ? `The maintenance fee is ${facts.maintenanceFee}, subject to confirmation by the developer.` : `The maintenance fee has not been announced. It affects both living costs and rental returns, so we'll post it here as soon as the developer confirms it.` },
+    ],
+  },
+  {
+    title: "About this website",
+    faqs: [
+      { q: `Is this the official ${project.name} website?`, a: `No. This is an independent marketing website run by ${agent.name} (${agent.ren}) of ${agency.name}, a registered estate agency (BOVAEP ${agency.licence}). It is not operated by or on behalf of ${developer.name}.` },
+      { q: `Do I pay extra for buying through an agent?`, a: `No. Our service is free to buyers. We are paid a commission by the developer only if a sale completes.` },
+    ],
+  },
+];
+
+const allFaqs = groups.flatMap((g) => g.faqs);
+---
+
+<Layout
+  title="Haus on 15 FAQ: Tenure, Price, Completion & More"
+  description="Haus on 15 FAQ: freehold tenure, serviced residence title, price, unit sizes, completion, maintenance fee and more about this SS15 Subang Jaya project."
+  path="/faq/"
+  crumb="FAQ"
+  faqs={allFaqs}
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="FAQ"
+    h1="Haus on 15 FAQ"
+    lede={`Straight answers to the questions buyers ask most about ${project.name}, the freehold serviced residence in SS15, Subang Jaya. Where the developer has not confirmed something, we say so.`}
+    waMessage={waMessage}
+    ctaLabel="Ask Chloe a question"
+    showUpdated
+  />
+
+  <div class="wrap py-[clamp(40px,6vw,72px)] grid gap-14 lg:grid-cols-[220px_1fr]">
+    <nav aria-label="FAQ topics" class="hidden lg:block">
+      <ul class="sticky top-[100px] grid gap-2 text-[15px] font-medium">
+        {groups.map((g, i) => <li><a href={`#faq-${i}`} class="text-muted hover:text-accent">{g.title}</a></li>)}
+      </ul>
+    </nav>
+    <div class="grid gap-14 max-w-[860px]">
+      {groups.map((g, i) => (
+        <section id={`faq-${i}`} aria-labelledby={`faq-${i}-h`} class="scroll-mt-[100px]">
+          <h2 id={`faq-${i}-h`} class="text-[clamp(28px,3.6vw,40px)] leading-[1] mb-6">{g.title}</h2>
+          <FaqList faqs={g.faqs} />
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <RelatedLinks
+    links={[
+      { href: pages.price.path, title: "Haus on 15 price", text: "Indicative prices by unit type, with the date they were updated." },
+      { href: pages.review.path, title: "Haus on 15 review", text: "The pros, the trade-offs and who the project suits." },
+    ]}
+  />
+
+  <EnquireContact />
+</Layout>

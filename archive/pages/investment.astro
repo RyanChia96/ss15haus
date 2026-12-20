@@ -1,0 +1,220 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import { project, facts, waMsg } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`I'm looking at ${project.name} as a rental investment. Could you share the price list and rental outlook?`);
+
+const drivers = [
+  { name: "Taylor's University", note: "Students compare Taylor's hostel options with rooms and units they can reach easily from campus." },
+  { name: "Sunway University and Monash University Malaysia", note: "Sunway University accommodation and Monash University Malaysia accommodation searches point to steady demand in Bandar Sunway, next to Subang Jaya." },
+  { name: "INTI and SEGi in Subang Jaya", note: "Smaller colleges add students looking for INTI Subang accommodation and shared rooms near SS15." },
+  { name: "Young workers on the LRT", note: "Graduates and staff who commute by train want a short walk to SS15 station." },
+];
+
+const faqs = [
+  {
+    q: `Is ${project.name} good for rental investment?`,
+    a: `It is close to SS15 LRT and several universities, which supports demand for rooms and small units. Whether it works for you depends on your purchase price, the rent you achieve, fees and vacancy. Use the calculator on this page with your own figures.`,
+  },
+  {
+    q: `What is the rental yield for ${project.name}?`,
+    a: `There is no confirmed rental yield for ${project.name} yet, as the building is not complete. Any yield you see quoted is an estimate. Work it out from the price you pay and rents for comparable units in SS15 at the time.`,
+  },
+  {
+    q: `Can I rent out ${project.name} room by room?`,
+    a: `Renting by the room (bilik sewa) is common around SS15, but each building sets its own rules. Check the deed of mutual covenant and management rules for ${project.name} before planning a room-by-room rental.`,
+  },
+  {
+    q: `Who manages the student accommodation at ${project.name}?`,
+    a: `The purpose-built student accommodation on the site is reported to be managed by Taylor's Hostel Management. It is a separate component from the serviced residence units sold to the public.`,
+  },
+];
+---
+
+<Layout
+  title="Room for Rent Subang Jaya: Haus on 15 Investment"
+  description="Rumah sewa and room for rent demand in Subang Jaya: is Haus on 15 a good rental investment? Student demand, risks and a yield estimate you can run."
+  path="/investment/"
+  crumb="Investment"
+  faqs={faqs}
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="Investment"
+    h1="Room for rent in Subang Jaya: the Haus on 15 investment case"
+    lede="Most tenants in SS15 are students and young workers. That demand is real, and so is the competition, so we've kept the risks on this page too, next to a calculator for your own numbers."
+    waMessage={waMessage}
+    ctaLabel="Ask about rental demand"
+  />
+
+  <section aria-labelledby="demand-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap grid gap-10 lg:grid-cols-[1fr_1fr] items-start">
+      <div>
+        <h2 id="demand-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">Rumah sewa and bilik sewa demand in SS15</h2>
+        <p class="mt-4 text-ink-soft max-w-prose">
+          People searching for a rumah sewa in Subang Jaya, or a bilik sewa in SS15, are mostly students, lecturers
+          and young staff. Many want to walk to class or to the LRT rather than drive. That's the tenant pool
+          {project.name} sits in.
+        </p>
+        <ul class="mt-8 grid gap-5">
+          {drivers.map((d) => (
+            <li class="flex gap-4">
+              <span class="mt-0.5 flex-none w-10 h-10 rounded-full bg-accent-tint text-accent flex items-center justify-center"><Icon name="graduation-cap" size={20} /></span>
+              <div>
+                <p class="font-semibold">{d.name}</p>
+                <p class="text-[15.5px] text-muted leading-[1.6]">{d.note}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Img
+        src="/assets/mood-campus-study.webp"
+        kind="mood"
+        alt="AI-generated illustration of students studying together in a bright shared space. It does not show Haus on 15."
+        width={960}
+        height={1280}
+        class="reveal w-full h-auto rounded-card object-cover"
+        sizes="(min-width: 1024px) 45vw, 100vw"
+      />
+    </div>
+  </section>
+
+  <section aria-labelledby="pbsa-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap prose-h">
+      <h2 id="pbsa-h" class="!mt-0">Student accommodation on site: what it means for you</h2>
+      <p>
+        {project.name} combines serviced residences with purpose-built student accommodation (PBSA), reported to be
+        managed by Taylor's Hostel Management, plus a small retail podium. We'd read this both ways.
+      </p>
+      <p>
+        <strong>The upside:</strong> an operator committing to student housing on the site is a sign that it sees long-term
+        demand here, and the podium shops will serve residents and students alike.
+      </p>
+      <p>
+        <strong>The trade-off:</strong> those PBSA beds compete with private owners for the same student tenants. If you
+        plan to rent to students, price your rent against hostel rates, not just against other condos. Families and
+        professionals may also prefer a building without student housing.
+      </p>
+      <p>Which block holds the student accommodation is still being confirmed with the developer.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="calc-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
+      <div>
+        <h2 id="calc-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">Estimate your rental yield</h2>
+        <p class="mt-4 text-ink-soft max-w-prose">
+          We don't publish a yield for {project.name}. The building isn't finished, and nobody knows the rents yet.
+          Put in your own figures for an illustrative estimate.
+        </p>
+        <div class="mt-6 rounded-card bg-paper-2 p-6 text-[15.5px] leading-[1.7]">
+          <p class="font-semibold">How the estimate works</p>
+          <p class="mt-2"><strong>Gross yield</strong> = annual rent ÷ purchase price × 100</p>
+          <p class="mt-1"><strong>Net yield</strong> = (annual rent for months let, minus annual maintenance and other costs) ÷ purchase price × 100</p>
+        </div>
+      </div>
+
+      <form class="card p-6 sm:p-8 grid gap-5" data-yield onsubmit="return false" aria-describedby="calc-note">
+        <div class="grid gap-5 sm:grid-cols-2">
+          {[
+            { id: "price", label: "Purchase price (RM)" },
+            { id: "rent", label: "Monthly rent (RM)" },
+            { id: "fee", label: "Monthly maintenance and sinking fund (RM)" },
+            { id: "other", label: "Other yearly costs (RM)", hint: "Quit rent, assessment, insurance, repairs" },
+            { id: "vacant", label: "Months empty per year", hint: "Semester breaks, tenant changes" },
+          ].map((f) => (
+            <div class="grid gap-2">
+              <label for={f.id} class="text-[14.5px] font-semibold">{f.label}</label>
+              <input id={f.id} name={f.id} type="number" inputmode="decimal" min="0" step="any" class="num w-full rounded-lg border border-line-strong bg-white px-4 py-3 text-[17px] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
+              {f.hint && <p class="text-[13px] text-muted">{f.hint}</p>}
+            </div>
+          ))}
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2" aria-live="polite">
+          <div class="rounded-card bg-graphite text-graphite-text p-5">
+            <p class="text-[14px] text-graphite-muted">Gross yield</p>
+            <p class="font-display text-[40px] font-bold leading-none mt-1 num" data-gross>-</p>
+          </div>
+          <div class="rounded-card bg-accent-tint p-5">
+            <p class="text-[14px] text-ink-soft">Net yield</p>
+            <p class="font-display text-[40px] font-bold leading-none mt-1 num" data-net>-</p>
+          </div>
+        </div>
+        <p id="calc-note" class="text-[13px] text-muted">
+          Illustrative estimate only, based on the figures you enter. It is not a forecast or a promise of returns for
+          {project.name}, and it ignores loan interest and tax.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <section aria-labelledby="risk-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap prose-h">
+      <h2 id="risk-h" class="!mt-0">Risks to weigh before you invest</h2>
+      <ul>
+        <li><strong>Competing supply.</strong> SS15 and Bandar Sunway already have many rooms for rent, plus hostel beds. New completions add to that.</li>
+        <li><strong>Seasonal vacancy.</strong> Student lets can go quiet between semesters and around graduation.</li>
+        <li><strong>Building rules.</strong> Room-by-room or short-stay rentals may be restricted by the management. Check before you buy.</li>
+        <li><strong>Holding costs.</strong> Maintenance fees, and possibly commercial utility rates if the title is commercial, cut into your net return. Both are still being confirmed.</li>
+        <li><strong>Time to income.</strong> No rent comes in until completion, while progress payments may start earlier.</li>
+      </ul>
+      <p>
+        For the other side of the picture, read our <a href={pages.review.path}>balanced Haus on 15 review</a>, or check
+        <a href={pages.location.path}>distances from SS15 LRT to the universities</a>.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="ifaq-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap max-w-[860px] !mx-0 lg:!mx-auto">
+      <h2 id="ifaq-h" class="text-[clamp(30px,4vw,46px)] leading-[1] mb-8">Student accommodation and rental questions</h2>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.price.path, title: "Haus on 15 price", text: "Start your yield estimate with the current indicative price." },
+      { href: pages.floorPlans.path, title: "Which layout rents best?", text: "Compare unit sizes for whole-unit or room-by-room renting." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Talk to Chloe about renting it out"
+    enquiries={[
+      { label: "Price list for investors", msg: waMessage },
+      { label: "Which unit type suits renting", msg: waMsg(`which ${project.name} unit type would you suggest for renting out?`) },
+      { label: "Rental rules for the building", msg: waMsg(`what are the rental rules for ${project.name}, including room-by-room renting?`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-yield]");
+  const val = (n: string) => {
+    const el = form?.querySelector<HTMLInputElement>(`[name="${n}"]`);
+    const v = el ? parseFloat(el.value) : NaN;
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  };
+  const out = (sel: string, v: number | null) => {
+    const el = form?.querySelector(sel);
+    if (el) el.textContent = v == null ? "-" : `${v.toFixed(1)}%`;
+  };
+  form?.addEventListener("input", () => {
+    const price = val("price");
+    const rent = val("rent");
+    if (!price || !rent) return (out("[data-gross]", null), out("[data-net]", null));
+    const months = Math.max(0, 12 - Math.min(12, val("vacant")));
+    out("[data-gross]", ((rent * 12) / price) * 100);
+    out("[data-net]", ((rent * months - val("fee") * 12 - val("other")) / price) * 100);
+  });
+</script>

@@ -1,0 +1,16 @@
+---
+// Plain-text wordmark. Deliberately not a logo, so it can never be mistaken
+// for the developer's own brand mark.
+import { project } from "../config/site";
+interface Props { dark?: boolean }
+const { dark = false } = Astro.props;
+---
+
+<span class="flex flex-col leading-none">
+  <span class:list={["font-display text-[24px] font-bold tracking-[0.01em]", dark ? "text-graphite-text" : "text-ink"]}>
+    {project.name}
+  </span>
+  <span class:list={["text-[12px] font-medium mt-1", dark ? "text-graphite-muted" : "text-muted"]}>
+    Independent agent guide
+  </span>
+</span>

@@ -1,0 +1,624 @@
+---
+// Landing page, built from the Figma frame "Haus on 15 / Style 2 / Desktop 1441"
+// (file AJyQxYHqyvlGJ1LNBSrqnP, node 8:7). Developer renders from the approved
+// marketing kit, the project script logo, and a single page with ten FAQs.
+// Unit layouts, facilities and distances follow the developer's project page
+// (gamudaland.com.my/developments/haus-on-15).
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import FaqList from "../components/FaqList.astro";
+import {
+  project,
+  developer,
+  agency,
+  agent,
+  facts,
+  pricing,
+  rm,
+  waLink,
+  waMsg,
+} from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`please send me the latest ${project.name} price list and floor plans.`);
+const priceMsg = waMsg(`please send me the latest ${project.name} price list.`);
+const brochureMsg = waMsg(`please send me the ${project.name} brochure.`);
+const fromPrice = rm(pricing.fromPrice);
+
+const heroStats = [
+  { v: String(facts.units), l: ["Residential", "units"] },
+  { v: facts.storeys.replace("up to ", ""), l: ["Storeys", "at most"] },
+  { v: "500 m", l: ["To SS15", "LRT station"] },
+];
+
+const aboutStats = [
+  { v: facts.tenure, l: "Land tenure" },
+  { v: String(facts.landAcres), l: "Acre site" },
+  { v: `${facts.sizeMinSqft}+`, l: "Sq ft built-up" },
+];
+
+const renders = [
+  { src: "/assets/s3-retail.webp", w: 1120, h: 630, cls: "w-[85vw] sm:w-[560px]", alt: `Artist's impression of the ${project.name} retail podium at dusk, with shops and outdoor seating at street level.` },
+  { src: "/assets/s3-lobby.webp", w: 1200, h: 640, cls: "w-[85vw] sm:w-[600px]", alt: `Artist's impression of the ${project.name} drop-off and tower entrance.` },
+  { src: "/assets/s3-lounge.webp", w: 1120, h: 630, cls: "w-[85vw] sm:w-[600px]", alt: `Artist's impression of a lift lobby lounge at ${project.name}.` },
+];
+
+const mosaic = [
+  { src: "/assets/mood-hawker.webp", alt: "AI-generated illustration of a hawker cook tossing noodles in a wok.", pos: "lg:col-start-1 lg:row-start-1" },
+  { src: "/assets/mood-park.webp", alt: "AI-generated illustration of a lakeside park at sunrise.", pos: "lg:col-start-2 lg:row-start-1" },
+  { src: "/assets/mood-market.webp", alt: "AI-generated illustration of a morning market with tropical fruit.", pos: "lg:col-start-4 lg:row-start-1" },
+  { src: "/assets/mood-dessert.webp", alt: "AI-generated illustration of a bowl of cendol on a cafe table.", pos: "lg:col-start-2 lg:row-start-2" },
+  { src: "/assets/mood-bicycle.webp", alt: "AI-generated illustration of a bicycle against a shophouse pillar.", pos: "lg:col-start-3 lg:row-start-2" },
+  { src: "/assets/mood-badminton.webp", alt: "AI-generated illustration of a badminton game in a sports hall.", pos: "lg:col-start-1 lg:row-start-3" },
+];
+
+// Blurred illustrative plans behind the "on request" overlay. They are not
+// Haus on 15 drawings, so they live under their own names and stay on this page.
+const samplePlans = [
+  { src: "/assets/s3-fp-sample-a.webp", size: 1136 },
+  { src: "/assets/s3-fp-sample-b.webp", size: 1121 },
+  { src: "/assets/s3-fp-sample-c.webp", size: 1125 },
+];
+
+// Unit layouts as listed on the developer's project page.
+const units3 = [
+  { id: "type-a", name: "Type A", sqft: 690, bed: 2, bath: 2, park: 1 },
+  { id: "type-a1", name: "Type A1", sqft: 690, bed: 2, bath: 2, park: 1 },
+  { id: "type-b", name: "Type B", sqft: 830, bed: 3, bath: 2, park: 1 },
+  { id: "type-b1", name: "Type B1", sqft: 830, bed: 3, bath: 2, park: 1 },
+  { id: "type-c", name: "Type C", sqft: 905, bed: 3, bath: 2, park: 2 },
+  { id: "type-d", name: "Type D", sqft: 960, bed: 3, bath: 2, park: 2 },
+  { id: "type-d1", name: "Type D1", sqft: 960, bed: 3, bath: 2, park: 2 },
+  { id: "type-e", name: "Type E", sqft: 980, bed: 3, bath: 3, park: 2 },
+];
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// Facilities floor list; numbers match the markers on the site plan.
+const facilityLevels = [
+  { level: "Level 1", start: 1, items: ["Central Garden", "Pedestrian Walkway", "Garden Al Fresco", "Cascading Water Feature"] },
+  { level: "Level 5", start: 5, items: ["Multipurpose Court"] },
+  {
+    level: "Level 7",
+    start: 6,
+    items: [
+      "Aromatic BBQ Garden", "Surau", "Multipurpose Lounge", "Multipurpose Hall", "Male Toilet", "Female Toilet",
+      "Pre-Function Area", "Play Lawn", "Playground", "Co-working Room", "Oasis Pool Jacuzzi", "Lap Pool",
+      "Forest Pool Pavilion", "Forest Pool Lounge", "Water Pool Lounge", "Bubbling Pool", "Outdoor Shower",
+      "Leisure Pool", "Wading Pool", "Pool Deck", "Yoga and Dance Room", "Gym", "Male Changing Room",
+      "Female Changing Room", "Entertainment Room", "Viewing Lounge and Outdoor Function Area", "Party Room",
+      "Games Room", "Picnic Lawn", "Hammock Garden", "Wellness Garden",
+    ],
+  },
+];
+
+// Radius distances from the developer's project page.
+const nearby: { title: string; icon: string; rows: [string, string][] }[][] = [
+  [
+    { title: "Transportation", icon: "train", rows: [["SS15 LRT Station", "500 m"], ["LRT Kelana Jaya Line", ""], ["KTM Tanjung Malim-Port Klang Line", ""], ["BRT Sunway Line", ""]] },
+    { title: "Education", icon: "graduation-cap", rows: [["INTI International College Subang", "10 m"], ["Sri Kuala Lumpur International School", "10 m"], ["Asia e University", "120 m"], ["Monash University Malaysia", "1.4 km"], ["Sunway University", "1.5 km"], ["SEGi College", "2.3 km"], ["The One Academy", "2.4 km"], ["Taylor's University Lakeside Campus", "2.9 km"]] },
+    { title: "Medical", icon: "first-aid", rows: [["Subang Jaya Medical Centre", "500 m"], ["Sunway Medical Centre", "2 km"]] },
+  ],
+  [
+    { title: "Shopping", icon: "storefront", rows: [["SS15 Courtyard", "500 m"], ["Subang Parade", "900 m"], ["NU Empire", "1.1 km"], ["Sunway Pyramid Shopping Mall", "1.4 km"], ["Sunway Square Mall", "1.8 km"], ["Sunway GEO Avenue", "2.2 km"]] },
+    { title: "Sports and recreation", icon: "tree", rows: [["Subang Ria Recreational Park", "600 m"], ["Kelab Golf Negara Subang", "1 km"], ["Sunway Lagoon", "1.6 km"]] },
+    { title: "Highways", icon: "road-horizon", rows: [["Federal Highway", ""], ["New Pantai Expressway (NPE)", ""], ["Shah Alam Expressway (KESAS)", ""], ["Lebuhraya Damansara-Puchong (LDP)", ""]] },
+  ],
+];
+
+const layoutList = units3.map((u) => `${u.name} (${u.sqft} sq ft, ${u.bed} bedrooms, ${u.bath} bathrooms)`).join(", ");
+
+// Ten questions. Price, blocks and launch answers come from the main FAQ.
+const faqs = [
+  { q: `What is ${project.name}?`, a: `${project.name} is a freehold serviced residence in SS15, Subang Jaya, by ${developer.name}. It has ${facts.towers} towers of ${facts.storeys} storeys with ${facts.units} residential units of ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft, plus purpose-built student accommodation and a retail podium.` },
+  { q: `Is ${project.name} freehold?`, a: `Yes. ${project.name} sits on freehold land and is the final freehold residential development in SS15.` },
+  { q: `How far is ${project.name} from SS15 LRT?`, a: `SS15 LRT station on the Kelana Jaya Line is 500 m away. The KTM Tanjung Malim-Port Klang Line and the BRT Sunway Line also serve the area.` },
+  { q: `How much is ${project.name}?`, a: fromPrice ? `${project.name} starts from ${fromPrice} as of ${pricing.updated}. This is indicative and subject to developer confirmation. The final price depends on the unit type, floor and any rebate in place when you book.` : `The developer's price list changes as units sell, so we share the current figures by WhatsApp rather than publish a number that may be out of date. Prices depend on unit type, floor and any rebate in place when you book.` },
+  { q: `What unit layouts are available at ${project.name}?`, a: `There are ${units3.length} layouts: ${layoutList}.` },
+  { q: `How many car parks come with each unit?`, a: `Types A, A1, B and B1 come with 1 car park. Types C, D, D1 and E come with 2.` },
+  { q: `What facilities does ${project.name} have?`, a: `More than 30. Most are on the Level 7 facilities floor shared by Blocks A and B, including a lap pool, leisure pool, gym, co-working room, multipurpose hall, games room and BBQ garden. Level 1 has a central garden and Level 5 a multipurpose court.` },
+  { q: `Which blocks are still available?`, a: `Block B is sold out. Block A is open for sale as of ${pricing.updated}.` },
+  { q: `When was ${project.name} launched?`, a: `The official launch of ${project.name} was on ${facts.timeline.officialLaunch}. Groundbreaking took place in ${facts.timeline.groundbreaking}.` },
+  { q: `Can I buy ${project.name} for investment?`, a: `Yes. The layouts work for own stay, and some come with dual-key or triple-key options for renting out. INTI International College Subang is next door, and Monash and Sunway universities are within 1.5 km.` },
+];
+
+const enquiries = [
+  { label: "Floor plans and layouts", msg: waMsg(`please send me the ${project.name} floor plans and layouts.`) },
+  { label: "Indicative pricing", msg: priceMsg },
+  { label: "Availability and launch details", msg: waMsg(`which ${project.name} units are still available?`) },
+];
+
+---
+
+<Layout
+  title="Haus on 15 SS15 Subang Jaya | Freehold near LRT"
+  description="Haus on 15, a freehold serviced residence 500 m from SS15 LRT: 8 layouts from 690 to 980 sq ft, facilities, location and price list on WhatsApp."
+  path="/"
+  waMessage={waMessage}
+  faqs={faqs}
+  project
+  preloadImage="/assets/s3-hero.webp"
+>
+  <!-- Hero: render, stats top left, logo top right, headline and CTA bottom left -->
+  <section class="relative isolate overflow-hidden bg-graphite text-white">
+    <Img
+      src="/assets/s3-hero.webp"
+      alt={`Artist's impression of ${project.name} at night, seen from the street, with the retail podium and towers.`}
+      width={1600}
+      height={900}
+      priority
+      class="absolute inset-0 -z-10 h-full w-full object-cover"
+    />
+    <div class="absolute inset-0 -z-10 bg-black/40" aria-hidden="true"></div>
+
+    <div class="s3-wrap flex min-h-[640px] flex-col py-10 lg:min-h-[800px] s3-pad-64">
+      <div class="flex items-start justify-between gap-6">
+        <dl class="grid gap-5">
+          {heroStats.map((s) => (
+            <div class="flex flex-col-reverse">
+              <dt class="pt-1.5 text-[11.5px] font-semibold uppercase leading-[1.3] tracking-[0.12em] text-white/75">{s.l[0]}<br />{s.l[1]}</dt>
+              <dd class="text-[22px] font-semibold leading-none num">{s.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <h1 class="w-[150px] sm:w-[220px] lg:w-[329px]">
+          <img src="/assets/haus-logo-white.svg" width="329" height="194" alt="" class="h-auto w-full" />
+          <span class="sr-only">{project.name}, freehold serviced residence near SS15 LRT, Subang Jaya</span>
+        </h1>
+      </div>
+
+      <div class="mt-auto flex flex-col gap-10 pb-3 pt-16 lg:flex-row lg:items-center lg:justify-between lg:pb-[49px]">
+        <div class="max-w-[520px]">
+          <p class="s3-inter max-w-[430px] text-[clamp(40px,7vw,68px)] font-bold uppercase leading-[0.9] tracking-[-0.02em]">Freehold, near SS15 LRT</p>
+          <a href={waLink(priceMsg)} target="_blank" rel="nofollow noopener noreferrer" class="s3-split mt-7 text-ink">
+            <span class="s3-split-label bg-paper">Get the price list</span>
+            <span class="s3-split-icon bg-paper"><Icon name="caret-double-right" size={14} /></span>
+          </a>
+        </div>
+        <div class="max-w-[452px] lg:text-right">
+          <p class="text-[17px] font-bold uppercase leading-[1.5] tracking-[0.075em] text-white/90 lg:text-[20px]">A freehold serviced residence on the former Taylor's College campus, 500 m from SS15 LRT.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About + render gallery -->
+  <section id="about" class="bg-white">
+    <div class="s3-wrap pb-20 pt-[clamp(64px,8.5vw,120px)]">
+      <div class="grid gap-10 lg:grid-cols-[520px_minmax(0,1fr)] lg:gap-20">
+        <h2 class="s3-h2">About {project.name}</h2>
+        <div class="flex flex-col gap-14 lg:gap-20">
+          <p class="s3-body">
+            {project.name} is a {facts.tenure.toLowerCase()} serviced residence by {developer.name}, on the former Taylor's College campus in SS15. Two towers of {facts.storeys} storeys hold {facts.units} units on {facts.landAcres} acres. Layouts run from {facts.sizeMinSqft} to {facts.sizeMaxSqft} sq ft, for own stay or with dual-key and triple-key options for investment. Block A is open for sale and Block B is sold out.
+          </p>
+          <dl class="grid grid-cols-3 gap-4">
+            {aboutStats.map((s) => (
+              <div class="flex flex-col-reverse gap-3">
+                <dt class="s3-inter text-[15px] text-muted sm:text-[18px]">{s.l}</dt>
+                <dd class="s3-inter text-[26px] font-medium leading-tight text-ink sm:text-[36px]">{s.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="s3-rail"
+      class="s3-rail flex snap-x snap-mandatory gap-10 overflow-x-auto pb-6 pt-10"
+      role="region"
+      aria-label="Developer renders"
+      tabindex="0"
+    >
+      {renders.map((r) => (
+        <Img src={r.src} alt={r.alt} width={r.w} height={r.h} class={`${r.cls} h-[220px] flex-none snap-start rounded-[8px] object-cover sm:h-[320px]`} />
+      ))}
+    </div>
+    <div class="s3-wrap flex items-center justify-between gap-6 pb-12">
+      <p class="text-[13px] text-muted">Artist's impressions.</p>
+      <div class="flex gap-3">
+        <button type="button" class="s3-arrow" data-rail-prev aria-controls="s3-rail" aria-label="Previous render"><Icon name="arrow-left" size={18} /></button>
+        <button type="button" class="s3-arrow" data-rail-next aria-controls="s3-rail" aria-label="Next render"><Icon name="arrow-right" size={18} /></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-bleed tower render -->
+  <Img
+    src="/assets/s3-tower.webp"
+    alt={`Artist's impression of the ${project.name} towers and retail podium at sunset.`}
+    width={1920}
+    height={784}
+    class="block h-auto w-full"
+  />
+
+  <!-- Life around SS15: staggered two-column render layout -->
+  <section class="bg-white">
+    <div class="s3-wrap grid gap-12 py-[clamp(64px,8.5vw,120px)] lg:grid-cols-[minmax(0,550fr)_minmax(0,680fr)] lg:gap-[50px]">
+      <div>
+        <div class="flex flex-col gap-6">
+          <h2 class="s3-h2">Life around SS15</h2>
+          <p class="s3-body max-w-[550px]">SS15 runs on students and food. Cafés, hawker stalls and tuition centres fill the shoplots, and retail, dining, schools, hospitals and parks are all within 2.5 km.</p>
+          <a href={waLink(brochureMsg)} target="_blank" rel="nofollow noopener noreferrer" class="s3-split text-paper">
+            <span class="s3-split-label s3-inter bg-ink">Request the brochure</span>
+            <span class="s3-split-icon bg-ink"><Icon name="caret-double-right" size={14} /></span>
+          </a>
+        </div>
+        <Img
+          src="/assets/s3-aerial.webp"
+          alt={`Artist's impression looking down on the pool, gardens and courts between the ${project.name} towers.`}
+          width={928}
+          height={1080}
+          class="mt-12 aspect-[550/640] w-full object-cover lg:mt-[74px]"
+        />
+      </div>
+      <div>
+        <Img
+          src="/assets/s3-facade.webp"
+          alt={`Artist's impression of the ${project.name} signage on the tower facade, seen from below.`}
+          width={1119}
+          height={1208}
+          class="aspect-[680/734] w-full object-cover"
+        />
+        <div class="mt-12 grid max-w-[609px] gap-8 sm:grid-cols-2 lg:mt-[68px]">
+          <div>
+            <span class="inline-flex h-9 w-9 items-center justify-center border border-line-strong text-ink-soft"><Icon name="train" size={18} /></span>
+            <h3 class="s3-inter mt-4 text-[14px] font-medium text-ink">Walking distance to LRT and KTM</h3>
+            <p class="mt-2 max-w-[34ch] text-[13.5px] leading-[1.6] text-muted">SS15 LRT station is 500 m away, with the KTM and BRT Sunway lines also serving the area.</p>
+          </div>
+          <div>
+            <span class="inline-flex h-9 w-9 items-center justify-center border border-line-strong text-ink-soft"><Icon name="graduation-cap" size={18} /></span>
+            <h3 class="s3-inter mt-4 text-[14px] font-medium text-ink">Premier education precinct</h3>
+            <p class="mt-2 max-w-[34ch] text-[13.5px] leading-[1.6] text-muted">INTI and Sri Kuala Lumpur International School are 10 m away. Monash and Sunway universities are within 1.5 km.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floor plans: tabbed by unit type -->
+  <section id="floor-plans" class="s3-sand">
+    <div class="s3-wrap py-[clamp(48px,5vw,72px)]">
+      <h2 class="sr-only">Floor plans</h2>
+      <div role="tablist" aria-label="Unit types" class="flex flex-wrap justify-center gap-3" data-tabs>
+        {units3.map((u, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${u.id}`}
+            aria-controls={`panel-${u.id}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            class="s3-tab"
+          >{u.name}</button>
+        ))}
+      </div>
+
+      {units3.map((u, i) => (
+        <div
+          role="tabpanel"
+          id={`panel-${u.id}`}
+          aria-labelledby={`tab-${u.id}`}
+          hidden={i !== 0}
+          class="mx-auto mt-12 grid max-w-[1110px] [&[hidden]]:hidden items-center gap-10 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16"
+        >
+          <div>
+            <div class="flex flex-wrap items-start gap-6">
+              <div class="pr-6 sm:border-r sm:border-ink/30">
+                <p class="s3-inter text-[22px] font-semibold uppercase leading-none text-accent">{u.name}</p>
+                <p class="s3-inter mt-2 text-[16px] font-medium text-accent num">{u.sqft} sq ft</p>
+              </div>
+              <ul class="s3-inter flex flex-col gap-2 text-[14px] font-medium text-ink">
+                <li class="flex items-center gap-2.5"><Icon name="bed" size={18} class="text-muted" /> {count(u.bed, "Bedroom")}</li>
+                <li class="flex items-center gap-2.5"><Icon name="bathtub" size={18} class="text-muted" /> {count(u.bath, "Bathroom")}</li>
+                <li class="flex items-center gap-2.5"><Icon name="car-simple" size={18} class="text-muted" /> {count(u.park, "Car Park")}</li>
+              </ul>
+            </div>
+            <p class="mt-8 max-w-[44ch] text-[15px] leading-[1.65] text-ink-soft">
+              Eight layouts from {facts.sizeMinSqft} to {facts.sizeMaxSqft} sq ft, designed for own stay or with dual-key and triple-key options for investment.
+            </p>
+            <a href={waLink(waMsg(`please send me the ${project.name} ${u.name} floor plan.`))} target="_blank" rel="nofollow noopener noreferrer" class="s3-pill mt-8">
+              <span class="s3-pill-icon"><Icon name="whatsapp-logo" size={18} /></span>
+              Request this floor plan
+            </a>
+          </div>
+          <div>
+            <a
+              href={waLink(waMsg(`please send me the ${project.name} ${u.name} floor plan.`))}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              class="group relative block aspect-[4/3] overflow-hidden rounded-[6px] bg-white"
+              aria-label={`Request the ${u.name} floor plan on WhatsApp`}
+            >
+              <img
+                src={samplePlans[i % samplePlans.length].src}
+                width={samplePlans[i % samplePlans.length].size}
+                height={samplePlans[i % samplePlans.length].size}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="pointer-events-none h-full w-full scale-110 select-none object-cover blur-sm"
+              />
+              <span class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-ink/[0.34] text-white transition-colors duration-200 group-hover:bg-ink/[0.44]">
+                <Icon name="lock-simple" size={22} />
+                <span class="text-[11.5px] font-semibold uppercase tracking-[0.16em]">Floor plan on request</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Facilities: lifestyle mosaic left, site plan right -->
+  <section id="facilities" class="bg-white">
+    <div class="s3-wrap s3-pad-64 flex flex-col gap-16 py-[clamp(56px,6vw,80px)] lg:gap-[120px]">
+      <div class="grid items-center gap-12 lg:grid-cols-[620fr_635fr] lg:justify-between lg:gap-14">
+        <div class="order-2 grid grid-cols-3 gap-3 lg:order-1 lg:h-[586px] lg:grid-cols-4 lg:grid-rows-3">
+          {mosaic.map((m) => (
+            <Img src={m.src} alt={m.alt} width={600} height={600} kind="mood" class={`aspect-square w-full object-cover ${m.pos}`} />
+          ))}
+        </div>
+        <div class="order-1 flex flex-col gap-4 lg:order-2 lg:items-end lg:text-right">
+          <h2 class="s3-h2">Facilities</h2>
+          <p class="s3-body">More than 30 lifestyle facilities, most of them on Level 7, the facilities floor shared by Blocks A and B. The numbers on the site plan match the list below.</p>
+          <Img
+            src="/assets/s3-siteplan.webp"
+            alt={`Site plan of the ${project.name} facilities, with numbered markers.`}
+            width={1270}
+            height={1050}
+            class="mt-2 w-full"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-8 border-t border-line pt-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
+        <h3 class="s3-inter text-[26px] font-bold uppercase leading-[1.05] tracking-[-0.01em] text-accent">Facilities<br class="hidden lg:block" /> by level</h3>
+        <div class="grid gap-x-12 gap-y-8 sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+          {facilityLevels.map((g) => (
+            <div class={g.items.length > 8 ? "sm:col-span-3" : ""}>
+              <p class="s3-inter border-b border-line-strong pb-2 text-[14px] font-semibold text-ink">{g.level}</p>
+              <ol class={g.items.length > 8 ? "mt-3 gap-x-10 sm:columns-2 lg:columns-3" : "mt-3"}>
+                {g.items.map((name, k) => (
+                  <li class="flex break-inside-avoid gap-3 py-1.5 text-[14px] leading-[1.4] text-ink-soft">
+                    <span class="w-5 flex-none text-right text-muted num">{g.start + k}</span>
+                    {name}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location: map left, place lists right -->
+  <section id="location" class="s3-sand">
+    <div class="s3-wrap s3-pad-64 grid gap-12 py-[clamp(56px,6vw,80px)] lg:grid-cols-[minmax(0,635px)_auto] lg:justify-between">
+      <div class="flex flex-col gap-4">
+        <h2 class="s3-h2">500 m from SS15 LRT</h2>
+        <p class="s3-body">SS15 LRT station on the Kelana Jaya Line is a 500 m walk, and the KTM Tanjung Malim-Port Klang Line and BRT Sunway Line also serve the area. Federal Highway, NPE, KESAS and LDP are all close by.</p>
+        <Img
+          src="/assets/s3-map.webp"
+          alt={`Location map of ${project.name} in SS15, showing nearby LRT stations, universities, malls and highways.`}
+          width={1270}
+          height={1067}
+          class="mt-2 w-full"
+        />
+      </div>
+
+      <div class="grid gap-x-[50px] gap-y-0 sm:grid-cols-2">
+        {nearby.map((col) => (
+          <div>
+            {col.map((g) => (
+              <div class="pb-9">
+                <h3 class="s3-inter flex items-center gap-2 border-b border-line-strong pb-3 text-[14px] font-medium text-ink">
+                  <Icon name={g.icon} size={18} class="text-accent" /> {g.title}
+                </h3>
+                <ul class="pt-2 sm:w-[300px]">
+                  {g.rows.map(([name, dist]) => (
+                    <li class="flex items-start justify-between gap-4 py-2">
+                      <span class="s3-inter text-[14px] font-medium leading-[1.4] text-muted">{name}</span>
+                      {dist && <span class="s3-inter flex-none text-right text-[14px] font-medium leading-[1.4] text-ink num">{dist}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ: ten questions -->
+  <section id="faq" class="bg-white">
+    <div class="s3-wrap py-[clamp(64px,8vw,115px)]">
+      <div class="mx-auto max-w-[1072px]">
+        <h2 class="s3-h2 mb-10">Questions buyers ask</h2>
+        <FaqList faqs={faqs} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="enquire" class="bg-white border-t border-line">
+    <div class="s3-wrap grid gap-16 py-[clamp(64px,7vw,100px)] lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 class="s3-h2">Your <span class="text-accent">contact</span></h2>
+        <div class="mt-10 flex items-center gap-5 border-b border-line pb-6">
+          <span class="s3-inter inline-flex h-[72px] w-[72px] flex-none items-center justify-center rounded-full bg-graphite text-[26px] font-semibold text-paper" aria-hidden="true">{agent.initials}</span>
+          <div>
+            <p class="s3-inter text-[24px] font-medium leading-tight text-ink">{agent.name}</p>
+            <p class="mt-1 text-[14px] text-muted">{agent.ren} · {agent.role}</p>
+          </div>
+        </div>
+        <dl class="mt-6 grid gap-5 text-[15px] leading-[1.55]">
+          <div>
+            <dt class="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Agency</dt>
+            <dd class="mt-1 text-ink">{agency.name}, Registered Estate Agency, BOVAEP {agency.licence}</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Office</dt>
+            <dd class="mt-1 text-ink-soft">{agency.address}</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Reach us</dt>
+            <dd class="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-ink">
+              <a href={`tel:${agent.phoneHref}`} class="hover:text-accent num">{agent.phoneDisplay}</a>
+              <a href={`mailto:${agent.email}`} class="break-all hover:text-accent">{agent.email}</a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div>
+        <h2 class="s3-h2">What would you like to <span class="text-accent">know?</span></h2>
+        <ul class="mt-10 flex flex-col gap-3">
+          {enquiries.map((e) => (
+            <li>
+              <a href={waLink(e.msg)} target="_blank" rel="nofollow noopener noreferrer" class="group flex items-center justify-between gap-4 rounded-[4px] border border-line px-6 py-5 text-[16px] text-ink transition-colors hover:border-accent">
+                {e.label}
+                <Icon name="arrow-right" size={16} class="text-accent transition-transform group-hover:translate-x-1" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href={waLink(waMessage)} target="_blank" rel="nofollow noopener noreferrer" class="s3-inter mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-[18px] text-[14px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent-hover active:scale-[0.99]">
+          Register interest on WhatsApp
+        </a>
+        <p class="mt-5 max-w-[62ch] text-[13px] leading-[1.6] text-muted">
+          This website has no enquiry form and collects nothing on the page. When you message
+          us, you consent to being contacted by {agent.name} ({agent.ren}) of {agency.name} about
+          {" "}{project.name}. See our <a href={pages.privacy.path} class="link">Privacy Policy</a>. You can ask us to stop at any time.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Render rail: arrow buttons scroll one card; each disables at its end.
+  const rail = document.getElementById("s3-rail");
+  const prev = document.querySelector<HTMLButtonElement>("[data-rail-prev]");
+  const next = document.querySelector<HTMLButtonElement>("[data-rail-next]");
+  if (rail && prev && next && rail.firstElementChild && rail.lastElementChild) {
+    const first = rail.firstElementChild;
+    const last = rail.lastElementChild;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = () => (first as HTMLElement).getBoundingClientRect().width + 40;
+    prev.addEventListener("click", () => rail.scrollBy({ left: -step(), behavior: reduce ? "auto" : "smooth" }));
+    next.addEventListener("click", () => rail.scrollBy({ left: step(), behavior: reduce ? "auto" : "smooth" }));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const atEnd = e.intersectionRatio > 0.95;
+          if (e.target === first) prev.disabled = atEnd;
+          if (e.target === last) next.disabled = atEnd;
+        }
+      },
+      { root: rail, threshold: [0, 0.5, 0.95, 1] },
+    );
+    io.observe(first);
+    io.observe(last);
+  }
+
+  // Unit-type tabs: click or arrow keys switch the visible floor plan.
+  const list = document.querySelector<HTMLElement>("[data-tabs]");
+  if (list) {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (t: HTMLButtonElement) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute("aria-selected", String(on));
+        x.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(x.getAttribute("aria-controls")!);
+        if (panel) panel.hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const next = tabs[(i + d + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  }
+</script>
+
+<style is:global>
+  html { scroll-padding-top: 84px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<style>
+  .s3-inter { font-family: "Inter Variable", "Barlow", system-ui, sans-serif; }
+  .s3-wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 5.5vw, 80px); }
+  .s3-pad-64 { padding-inline: clamp(20px, 4.5vw, 64px); }
+  .s3-sand { background: #f2f1ea; }
+  .s3-h2 {
+    font-family: "Inter Variable", "Barlow", system-ui, sans-serif;
+    font-size: clamp(32px, 3.1vw, 44px);
+    line-height: 1.18;
+    font-weight: 500;
+    color: #12161d;
+    letter-spacing: -0.01em;
+  }
+  .s3-body {
+    font-family: "Inter Variable", "Barlow", system-ui, sans-serif;
+    font-size: clamp(16px, 1.25vw, 18px);
+    line-height: 1.45;
+    color: #61656e;
+  }
+  .s3-split { display: inline-flex; gap: 2px; height: 46px; }
+  .s3-split-label {
+    display: inline-flex; align-items: center; padding: 0 17.6px;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .s3-split-icon { display: inline-flex; align-items: center; padding: 0 13.6px; transition: transform 0.2s; }
+  .s3-split:hover .s3-split-icon { transform: translateX(3px); }
+  .s3-split:active { transform: translateY(1px); }
+  .s3-rail {
+    padding-inline: clamp(20px, 5.5vw, 80px);
+    scroll-padding-inline: clamp(20px, 5.5vw, 80px);
+    scrollbar-width: none;
+  }
+  .s3-rail::-webkit-scrollbar { display: none; }
+  .s3-arrow {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border: 1px solid #16181b; border-radius: 9999px; color: #16181b;
+    transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+  }
+  .s3-arrow:hover:not(:disabled) { background: #16181b; color: #f4f5f3; }
+  .s3-arrow:active:not(:disabled) { transform: scale(0.96); }
+  .s3-arrow:disabled { opacity: 0.25; cursor: default; }
+  .s3-tab {
+    font-family: "Inter Variable", "Barlow", system-ui, sans-serif;
+    border: 1px solid #16181b;
+    border-radius: 9999px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: #16181b;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .s3-tab:hover { background: rgba(22, 24, 27, 0.06); }
+  .s3-tab[aria-selected="true"] { background: #16181b; color: #f4f5f3; }
+  .s3-pill {
+    display: inline-flex; align-items: center; gap: 12px;
+    border: 1px solid #16181b; border-radius: 9999px; padding: 5px 20px 5px 5px;
+    font-family: "Inter Variable", "Barlow", system-ui, sans-serif; font-size: 14px; color: #16181b;
+    transition: background-color 0.2s;
+  }
+  .s3-pill:hover { background: rgba(22, 24, 27, 0.06); }
+  .s3-pill-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 9999px; background: #16181b; color: #f4f5f3;
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageIntro from "../components/PageIntro.astro";
+import FaqList from "../components/FaqList.astro";
+import RelatedLinks from "../components/RelatedLinks.astro";
+import EnquireContact from "../components/EnquireContact.astro";
+import Icon from "../components/Icon.astro";
+import { project, facts, pricing, unitTypes, rm, waLink, waMsg, tbc } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`please send me the latest ${project.name} price list.`);
+const fromPrice = rm(pricing.fromPrice);
+
+const faqs = [
+  {
+    q: `How much is ${project.name}?`,
+    a: fromPrice
+      ? `${project.name} starts from ${fromPrice} as of ${pricing.updated}. This is indicative and subject to developer confirmation. The final price depends on the unit type, floor and any rebate in place when you book.`
+      : `The developer's price list changes as units sell, so we share the current figures by WhatsApp rather than publish a number that may be out of date. Prices depend on unit type, floor and any rebate in place when you book.`,
+  },
+  {
+    q: `Is there a rebate or discount for ${project.name}?`,
+    a: pricing.rebateNote
+      ? `${pricing.rebateNote}. Rebates and packages are set by the developer, can change without notice and are confirmed only at booking.`
+      : `Rebates and packages are set by the developer, change from time to time and are confirmed only at booking. Ask Chloe for the package that applies this month.`,
+  },
+  {
+    q: `Why do two units of the same type have different prices?`,
+    a: `Higher floors, better views and corner positions usually cost more than lower or inward-facing units of the same layout. Bumiputera lots and any furnishing package also change the figure.`,
+  },
+];
+---
+
+<Layout
+  title="Haus on 15 Price December 2026 | SS15 Subang Jaya"
+  description="Haus on 15 price list for December 2026: indicative prices by unit type, rebates and what changes the final figure. Get the latest list on WhatsApp."
+  path="/price/"
+  crumb="Price"
+  faqs={faqs}
+  project
+  waMessage={waMessage}
+>
+  <PageIntro
+    crumb="Price"
+    h1="Haus on 15 price"
+    lede={`Indicative prices for ${project.name} in SS15, Subang Jaya, by unit type. Prices move as units sell, so check the date and ask for the current list before you decide.`}
+    waMessage={waMessage}
+    ctaLabel="Send me the latest price list"
+    showUpdated
+  />
+
+  <section aria-labelledby="table-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="table-h" class="text-[clamp(30px,4vw,46px)] leading-[1]">Haus on 15 price list by unit type</h2>
+        <p class="text-[14px] text-muted">Updated: {pricing.updated}. {pricing.note}</p>
+      </div>
+
+      <!-- Desktop / tablet: table. Mobile: one card per unit. -->
+      <div class="mt-8 hidden md:block card overflow-hidden">
+        <table class="w-full text-left text-[16px]">
+          <caption class="sr-only">Indicative {project.name} prices by unit type, updated {pricing.updated}</caption>
+          <thead class="bg-paper-2 text-[14px] text-muted">
+            <tr>
+              <th scope="col" class="px-6 py-4 font-semibold">Unit type</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Built-up</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Bedrooms</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Indicative price</th>
+              <th scope="col" class="px-6 py-4"><span class="sr-only">Plan</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            {unitTypes.map((u) => (
+              <tr>
+                <th scope="row" class="px-6 py-5 font-display text-[22px] font-bold">{u.name}</th>
+                <td class="px-6 py-5">{u.sizeSqft ? `${u.sizeSqft} sq ft` : "To be confirmed"}</td>
+                <td class="px-6 py-5">{tbc(u.bedrooms)}</td>
+                <td class="px-6 py-5 font-semibold">{u.fromPrice ? `From ${rm(u.fromPrice)}` : "Price on request"}</td>
+                <td class="px-6 py-5 text-right"><a href={`${pages.floorPlans.path}#${u.id}`} class="link text-[15px]">See {u.name} plan</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="mt-8 grid gap-3 md:hidden">
+        {unitTypes.map((u) => (
+          <li class="card p-5">
+            <div class="flex items-baseline justify-between gap-4">
+              <p class="font-display text-[26px] font-bold">{u.name}</p>
+              <p class="font-semibold num">{u.fromPrice ? `From ${rm(u.fromPrice)}` : "Price on request"}</p>
+            </div>
+            <p class="mt-1 text-[15px] text-muted num">
+              {u.sizeSqft ? `${u.sizeSqft} sq ft` : "Size to be confirmed"} · {u.bedrooms != null ? `${u.bedrooms} bedrooms` : "Bedrooms to be confirmed"}
+            </p>
+            <a href={`${pages.floorPlans.path}#${u.id}`} class="mt-3 inline-block link text-[15px]">See {u.name} plan</a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-6 grid gap-3 md:grid-cols-2">
+        <div class="rounded-card bg-accent-tint p-6">
+          <p class="font-semibold flex items-center gap-2"><Icon name="currency-circle-dollar" size={20} class="text-accent" /> Rebates and packages</p>
+          <p class="mt-2 text-[15.5px] text-ink-soft">
+            {pricing.rebateNote ?? "The developer sets rebates and booking packages, and they change from time to time. Chloe will tell you what applies when you enquire."}
+          </p>
+        </div>
+        <div class="rounded-card bg-white border border-line p-6">
+          <p class="font-semibold flex items-center gap-2"><Icon name="warning" size={20} class="text-accent" /> About these figures</p>
+          <p class="mt-2 text-[15.5px] text-ink-soft">
+            Figures are indicative and are not an offer. The price you pay is the one in the Sale and Purchase Agreement confirmed by the developer.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="affects-h" class="py-[clamp(48px,7vw,88px)] bg-white border-y border-line">
+    <div class="wrap prose-h">
+      <h2 id="affects-h" class="!mt-0">What changes the price of a Haus on 15 unit</h2>
+      <p>
+        Two units with the same layout can be priced quite differently. When you compare quotes, check these first.
+      </p>
+      <ul>
+        <li><strong>Unit type and size.</strong> Units range from {facts.sizeMinSqft} to {facts.sizeMaxSqft} sq ft. Larger layouts cost more in total but can work out lower per square foot.</li>
+        <li><strong>Floor and facing.</strong> Higher floors and open views are usually priced above lower or inward-facing units.</li>
+        <li><strong>Rebates and booking packages.</strong> These change during the sales period and are confirmed only at booking.</li>
+        <li><strong>Bumiputera lots.</strong> Bumiputera discounts apply only to designated lots. The quota for this project is still being confirmed.</li>
+        <li><strong>Block.</strong> Block B is sold out. Units now on sale are in Block A.</li>
+      </ul>
+      <h2>Costs to plan for beyond the price</h2>
+      <p>
+        Budget for the booking fee and downpayment, loan-related legal fees and stamp duty, and the monthly maintenance
+        fee and sinking fund once you get the keys. Who pays which legal fees varies between launches, so ask for the
+        current terms in writing. The maintenance fee for {project.name} has not been confirmed yet.
+      </p>
+      <p>
+        Thinking of renting the unit out? Read the <a href={pages.investment.path}>Haus on 15 investment guide</a> to work
+        out a rough yield from your own price and rent figures.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="pfaq-h" class="py-[clamp(48px,7vw,88px)]">
+    <div class="wrap max-w-[860px] !mx-0 lg:!mx-auto">
+      <h2 id="pfaq-h" class="text-[clamp(30px,4vw,46px)] leading-[1] mb-8">Haus on 15 price questions</h2>
+      <FaqList faqs={faqs} />
+      <p class="mt-6 text-[15.5px]">More answers on the <a href={pages.faq.path} class="link">Haus on 15 FAQ page</a>.</p>
+    </div>
+  </section>
+
+  <RelatedLinks
+    links={[
+      { href: pages.floorPlans.path, title: "Haus on 15 floor plans", text: "Compare layouts and sizes before you pick a unit type." },
+      { href: pages.review.path, title: "Is Haus on 15 worth it?", text: "Our balanced review of the pros and the trade-offs." },
+    ]}
+  />
+
+  <EnquireContact
+    heading="Get the current Haus on 15 price list"
+    enquiries={[
+      { label: "Latest price list", msg: waMessage },
+      { label: "Rebate and booking package this month", msg: waMsg(`what rebate or booking package applies to ${project.name} this month?`) },
+      { label: "Price for a specific unit type", msg: waMsg(`could you quote me the ${project.name} price for a specific unit type and floor?`) },
+    ]}
+    primaryMsg={waMessage}
+  />
+</Layout>

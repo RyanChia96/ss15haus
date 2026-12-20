@@ -1,0 +1,222 @@
+---
+import "../styles/global.css";
+import SpeedInsights from "@vercel/speed-insights/astro";
+import Analytics from "../components/Analytics.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import WhatsAppButton from "../components/WhatsAppButton.astro";
+import {
+  project,
+  developer,
+  agency,
+  agent,
+  site,
+  facts,
+  unitTypes,
+  pricing,
+  independenceNotice,
+  abs,
+  waMsg,
+} from "../config/site";
+import { pages } from "../config/pages";
+import fs from "node:fs";
+import nodePath from "node:path";
+
+interface Faq { q: string; a: string }
+interface Props {
+  /** <title>: under 60 characters, primary keyword first. */
+  title: string;
+  /** Meta description: under 155 characters. */
+  description: string;
+  path: string;
+  /** Breadcrumb label for inner pages; omit on the home page. */
+  crumb?: string;
+  /** Adds FAQPage JSON-LD. */
+  faqs?: Faq[];
+  /** Adds the ApartmentComplex JSON-LD (project pages). */
+  project?: boolean;
+  /** Pre-filled WhatsApp message for this page (header + floating button). */
+  waMessage?: string;
+  /** Hero image to preload for LCP, if present. */
+  preloadImage?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  /** Single-page overrides for the header and footer links. */
+  nav?: readonly { path: string; label: string }[];
+  mobileNav?: readonly { path: string; label: string }[];
+  homeHref?: string;
+  /** Optional image logo for the header (defaults to the text wordmark). */
+  logo?: { src: string; width: number; height: number };
+  /** Optional replacement for the footer materials notice. */
+  materialsNotice?: string;
+  /** Optional image logo for the footer (defaults to the text wordmark). */
+  footerLogo?: { src: string; width: number; height: number };
+}
+
+const {
+  title,
+  description,
+  path,
+  crumb,
+  faqs,
+  project: withProject = false,
+  waMessage = waMsg(`I'm interested in ${project.name}. Could you share more details?`),
+  preloadImage,
+  ogImage = abs("/assets/og-image.jpg"),
+  noindex = false,
+  nav,
+  mobileNav,
+  homeHref,
+  logo = { src: "/assets/haus-logo.svg", width: 79, height: 46 },
+  materialsNotice,
+  footerLogo = { src: "/assets/haus-logo-white.svg", width: 132, height: 78 },
+} = Astro.props;
+
+const canonical = abs(path);
+// Preload only files that exist, so a missing render never causes a 404 preload.
+const preload =
+  preloadImage && fs.existsSync(nodePath.join(process.cwd(), "public", preloadImage))
+    ? preloadImage
+    : null;
+
+const address = {
+  "@type": "PostalAddress",
+  streetAddress: facts.address.street,
+  postalCode: facts.address.postcode,
+  addressLocality: facts.address.locality,
+  addressRegion: facts.address.region,
+  addressCountry: facts.address.country,
+};
+
+const realEstateAgent = {
+  "@context": "https://schema.org",
+  "@type": "RealEstateAgent",
+  "@id": `${site.url}/#agent`,
+  name: `${agent.name}, ${agency.name}`,
+  description: independenceNotice,
+  url: `${site.url}/`,
+  image: ogImage,
+  telephone: agent.phoneHref,
+  email: agent.email,
+  identifier: agent.ren,
+  parentOrganization: {
+    "@type": "Organization",
+    name: agency.name,
+    identifier: `BOVAEP ${agency.licence}`,
+  },
+  areaServed: "Subang Jaya, Selangor, Malaysia",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "1-1, PJ 21 Commercial Centre, Jalan SS3/39",
+    postalCode: "47300",
+    addressLocality: "Petaling Jaya",
+    addressRegion: "Selangor",
+    addressCountry: "MY",
+  },
+  knowsAbout: `${project.name}, SS15 Subang Jaya property`,
+};
+
+// Only confirmed values go into structured data; nulls are left out.
+const apartments = unitTypes
+  .filter((u) => u.sizeSqft != null)
+  .map((u) => ({
+    "@type": "Apartment",
+    name: u.name,
+    floorSize: { "@type": "QuantitativeValue", value: u.sizeSqft, unitCode: "FTK" },
+    ...(u.bedrooms != null && { numberOfBedrooms: u.bedrooms }),
+    ...(u.bathrooms != null && { numberOfBathroomsTotal: u.bathrooms }),
+  }));
+
+const apartmentComplex = {
+  "@context": "https://schema.org",
+  "@type": "ApartmentComplex",
+  "@id": `${site.url}/#project`,
+  name: project.name,
+  description: `${facts.tenure} serviced residence in SS15, Subang Jaya, by ${developer.name}: ${facts.towers} towers of ${facts.storeys} storeys with ${facts.units} units of ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft, ${facts.lrtDistance} from ${facts.lrtStation}.`,
+  url: `${site.url}/`,
+  image: ogImage,
+  numberOfAccommodationUnits: facts.units,
+  address,
+  ...(apartments.length && { containsPlace: apartments }),
+  ...(pricing.fromPrice != null && {
+    offers: {
+      "@type": "Offer",
+      price: pricing.fromPrice,
+      priceCurrency: "MYR",
+      description: pricing.note,
+      offeredBy: { "@id": `${site.url}/#agent` },
+    },
+  }),
+};
+
+const breadcrumbList = crumb && {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: project.name, item: abs(pages.home.path) },
+    { "@type": "ListItem", position: 2, name: crumb, item: canonical },
+  ],
+};
+
+const faqPage = faqs?.length && {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const jsonLd = [
+  realEstateAgent,
+  withProject && apartmentComplex,
+  breadcrumbList,
+  faqPage,
+].filter(Boolean);
+---
+
+<!doctype html>
+<html lang="en-MY">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+    <meta name="author" content={`${agent.name}, ${agent.ren}`} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_MY" />
+    <meta property="og:site_name" content={`${project.name} · Independent agent guide`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
+
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+
+    <SpeedInsights />
+    <Analytics />
+  </head>
+  <body>
+    <Header current={path} waMessage={waMessage} nav={nav} mobileNav={mobileNav} homeHref={homeHref} logo={logo} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer explore={mobileNav} materials={materialsNotice} logo={footerLogo} />
+    <WhatsAppButton message={waMessage} />
+  </body>
+</html>

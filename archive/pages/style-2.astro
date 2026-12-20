@@ -1,0 +1,1069 @@
+---
+// Design study: the whole guide on one landing page, built on the reference
+// layout (full-bleed hero, editorial about block, residences list, photo
+// mosaic, map band, closing enquiry). Every section the multi-page site has
+// lives here, and the menu jumps between them. Same palette as the live site.
+// Not indexed, not in the sitemap.
+import Layout from "../layouts/Layout.astro";
+import Img from "../components/Img.astro";
+import Icon from "../components/Icon.astro";
+import RouteLine from "../components/RouteLine.astro";
+import FaqList from "../components/FaqList.astro";
+import {
+  project,
+  developer,
+  agency,
+  agent,
+  facts,
+  places,
+  pricing,
+  unitTypes,
+  rival,
+  gallery,
+  rm,
+  tbc,
+  waLink,
+  waMsg,
+} from "../config/site";
+import type { Place } from "../config/site";
+import { pages } from "../config/pages";
+
+const waMessage = waMsg(`please send me the latest ${project.name} price list and floor plans.`);
+const priceMsg = waMsg(`please send me the latest ${project.name} price list.`);
+const viewingMsg = waMsg(`I'd like to book a ${project.name} showroom viewing. When are you available?`);
+const mapSrc = "https://www.google.com/maps?q=SS15+LRT+Station,+Subang+Jaya&z=15&output=embed";
+const fromPrice = rm(pricing.fromPrice);
+
+// Menu links jump to sections on this page.
+const nav = [
+  { path: "#floor-plans", label: "Floor plans" },
+  { path: "#price", label: "Price" },
+  { path: "#location", label: "Location" },
+  { path: "#investment", label: "Investment" },
+  { path: "#review", label: "Review" },
+  { path: "#faq", label: "FAQ" },
+];
+const mobileNav = [
+  ...nav.slice(0, 5),
+  { path: "#compare", label: "vs The Grand Subang" },
+  { path: "#showroom", label: "Showroom" },
+  nav[5],
+];
+
+const routeStops = places
+  .filter((p) => ["Transit", "Universities", "Shopping"].includes(p.group))
+  .slice(0, 5);
+
+const placeGroups: { title: Place["group"]; icon: string }[] = [
+  { title: "Transit", icon: "train" },
+  { title: "Universities", icon: "graduation-cap" },
+  { title: "Shopping", icon: "storefront" },
+  { title: "Healthcare", icon: "first-aid" },
+  { title: "Roads", icon: "car" },
+];
+
+const mosaic = [
+  { src: "/assets/mood-hawker.webp", alt: "AI-generated illustration of a hawker cook tossing noodles in a wok.", pos: "lg:col-start-1 lg:row-start-1" },
+  { src: "/assets/mood-park.webp", alt: "AI-generated illustration of a lakeside park at sunrise.", pos: "lg:col-start-2 lg:row-start-1" },
+  { src: "/assets/mood-market.webp", alt: "AI-generated illustration of a morning market with tropical fruit.", pos: "lg:col-start-4 lg:row-start-1" },
+  { src: "/assets/mood-dessert.webp", alt: "AI-generated illustration of a bowl of cendol on a cafe table.", pos: "lg:col-start-2 lg:row-start-2" },
+  { src: "/assets/mood-bicycle.webp", alt: "AI-generated illustration of a bicycle against a shophouse pillar.", pos: "lg:col-start-3 lg:row-start-2" },
+  { src: "/assets/mood-badminton.webp", alt: "AI-generated illustration of a badminton game in a sports hall.", pos: "lg:col-start-1 lg:row-start-3" },
+];
+
+const priceFactors = [
+  { t: "Unit type and size", d: `Units range from ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft. Larger layouts cost more in total but can work out lower per square foot.` },
+  { t: "Floor and facing", d: "Higher floors and open views are usually priced above lower or inward-facing units." },
+  { t: "Rebates and booking packages", d: "These change during the sales period and are confirmed only at booking." },
+  { t: "Bumiputera lots", d: "Bumiputera discounts apply only to designated lots. The quota for this project is still being confirmed." },
+  { t: "Block", d: "Block B is sold out. Units now on sale are in Block A." },
+];
+
+const drivers = [
+  { name: "Taylor's University", note: "Students compare Taylor's hostel options with rooms and units they can reach easily from campus." },
+  { name: "Sunway University and Monash University Malaysia", note: "Sunway University accommodation and Monash University Malaysia accommodation searches point to steady demand in Bandar Sunway, next to Subang Jaya." },
+  { name: "INTI and SEGi in Subang Jaya", note: "Smaller colleges add students looking for INTI Subang accommodation and shared rooms near SS15." },
+  { name: "Young workers on the LRT", note: "Graduates and staff who commute by train want a short walk to SS15 station." },
+];
+
+const risks = [
+  { t: "Competing supply", d: "SS15 and Bandar Sunway already have many rooms for rent, plus hostel beds. New completions add to that." },
+  { t: "Seasonal vacancy", d: "Student lets can go quiet between semesters and around graduation." },
+  { t: "Building rules", d: "Room-by-room or short-stay rentals may be restricted by the management. Check before you buy." },
+  { t: "Holding costs", d: "Maintenance fees, and possibly commercial utility rates if the title is commercial, cut into your net return. Both are still being confirmed." },
+  { t: "Time to income", d: "No rent comes in until completion, while progress payments may start earlier." },
+];
+
+const calcFields = [
+  { id: "price", label: "Purchase price (RM)" },
+  { id: "rent", label: "Monthly rent (RM)" },
+  { id: "fee", label: "Monthly maintenance and sinking fund (RM)" },
+  { id: "other", label: "Other yearly costs (RM)", hint: "Quit rent, assessment, insurance, repairs" },
+  { id: "vacant", label: "Months empty per year", hint: "Semester breaks, tenant changes" },
+];
+
+const pros = [
+  { t: "Walkable to the LRT", d: "About 500 m to SS15 LRT station." },
+  { t: "Freehold land", d: "The land is freehold, so there is no lease to run down." },
+  { t: "University precinct", d: "Taylor's, INTI, SEGi, Sunway and Monash are all in the Subang Jaya area, which keeps rental demand from students and young staff steady." },
+  { t: "Lower entry price", d: `Units of ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft keep the total price lower than a large family condo in the same area.` },
+  { t: "Established developer", d: `${developer.name}. Buyers can look at the developers' completed projects before deciding.` },
+];
+
+const cons = [
+  { t: "Shared with student housing", d: "The site also has purpose-built student accommodation. Some owner-occupiers prefer a purely residential block, so ask how the two are separated." },
+  { t: "Dense, busy neighbourhood", d: `${facts.units} units on ${facts.landAcres} acres in SS15, where traffic and parking are tight at peak times. It is not a quiet address.` },
+  { t: "Small for families", d: `Nothing exceeds ${facts.sizeMaxSqft} sq ft. A growing family may outgrow even the largest layout.` },
+  { t: "Serviced residence title", d: "Serviced residences are often on commercial-titled land, which can mean different utility tariffs and assessment rates from a residential condo. The title type here is still being confirmed." },
+  { t: "Years to completion", d: `Groundbreaking was ${facts.timeline.groundbreaking}. You pay progressively and wait for vacant possession; the completion date is not yet confirmed.` },
+];
+
+const suits = [
+  "Young professionals and couples who commute by LRT and want to live in SS15.",
+  "Investors targeting students, lecturers and staff from nearby universities.",
+  "Parents buying a unit for a child studying in Subang Jaya, to rent out after graduation.",
+  "Buyers who want freehold land and a new building over an older subsale condo.",
+];
+const notFor = [
+  "Families who need three generously sized bedrooms or more than 1,000 sq ft.",
+  "Buyers who want a quiet, low-density, purely residential development.",
+  "Anyone who needs to move in soon. This is a new launch with years of construction ahead.",
+  "Investors relying on a guaranteed return. Rental income here is not guaranteed.",
+];
+
+const compareRows: [string, string, string][] = [
+  ["Developer", developer.name, tbc(rival.developer)],
+  ["Tenure", facts.tenure, tbc(rival.tenure)],
+  ["Units", `${facts.units} in ${facts.towers} towers`, tbc(rival.units)],
+  ["Unit sizes", `${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft`, tbc(rival.sizes)],
+  ["Indicative price", fromPrice ? `From ${fromPrice}` : "On request", tbc(rival.fromPrice)],
+  ["Distance to SS15 LRT", facts.lrtDistance, tbc(rival.lrtDistance)],
+  ["Completion", tbc(facts.completion), tbc(rival.completion)],
+  ["Sales status", facts.timeline.status, tbc(rival.status)],
+];
+
+const chooseQs = [
+  { q: "How will you get around?", a: "If you will use the LRT daily, walk the route from each site to SS15 station yourself." },
+  { q: "Do you need space or a lower entry price?", a: `${project.name} units run from ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft. Compare built-up and price per square foot, not just the headline price.` },
+  { q: "Freehold or leasehold?", a: "Confirm the tenure and title type of each project in writing." },
+  { q: "Who will live next door?", a: `${project.name} shares its site with purpose-built student accommodation. Ask each developer what else is on site.` },
+  { q: "When do you need the keys?", a: "Compare expected completion dates and the payment schedule." },
+];
+
+const steps = [
+  { icon: "whatsapp-logo", title: "Message Chloe", text: "Tell her the days that suit you and which unit types you want to see." },
+  { icon: "calendar", title: "Confirm a time", text: "Chloe arranges the appointment with the sales gallery and confirms by WhatsApp." },
+  { icon: "map-pin", title: "Meet at the gallery", text: "She meets you there, walks you through the show units and answers questions." },
+  { icon: "key", title: "Decide in your own time", text: "Take the price list and plans home. There is no obligation to book." },
+];
+
+const askList = [
+  "Which units are still available in Block A, by type and floor?",
+  "What rebate or booking package applies this month, and what are its conditions?",
+  "What is the land title type, and the expected maintenance fee per square foot?",
+  "How is the student accommodation separated from the serviced residences?",
+  "How many car parks come with the unit, and what is the expected completion date?",
+];
+
+// Every question from the separate pages, grouped once, duplicates removed.
+// Answers match the FAQPage JSON-LD word for word.
+const faqGroups = [
+  {
+    title: "The project",
+    faqs: [
+      { q: `What is ${project.name}?`, a: `${project.name} is a freehold serviced residence in SS15, Subang Jaya, by ${developer.name}. It has ${facts.towers} towers of ${facts.storeys} storeys with ${facts.units} residential units of ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft, plus purpose-built student accommodation and a small retail podium.` },
+      { q: `Who is the developer of ${project.name}?`, a: `${project.name} is developed by ${developer.name}. This website is run by an independent agent, not by the developer.` },
+      { q: `Is ${project.name} freehold?`, a: `Yes. If you're after a freehold condo in Subang Jaya, ${project.name} qualifies. Confirm the tenure and title details in the Sale and Purchase Agreement before you sign.` },
+      { q: `Is ${project.name} a serviced residence or a condo?`, a: `${project.name} is a serviced residence in Subang Jaya rather than a conventional condominium. Serviced residences are often built on commercial-titled land, which can affect utility tariffs and assessment rates. The title type for ${project.name} is still being confirmed.` },
+      { q: `Where is ${project.name} located?`, a: `${project.name} is on the former Taylor's College campus in SS15, Subang Jaya, Selangor, about 500 m from SS15 LRT station.` },
+      { q: `How far is ${project.name} from SS15 LRT?`, a: `${project.name} is about 500 m from SS15 LRT station on the Kelana Jaya Line, roughly a 6 to 7 minute walk at an easy pace.` },
+      { q: `Is ${project.name} near Taylor's University and Sunway University?`, a: `Yes, it is in the same part of Subang Jaya as several universities and colleges, including Taylor's, INTI, SEGi, Sunway University and Monash University Malaysia. Exact travel times depend on route and traffic.` },
+    ],
+  },
+  {
+    title: "Price and units",
+    faqs: [
+      { q: `How much is ${project.name}?`, a: fromPrice ? `${project.name} starts from ${fromPrice} as of ${pricing.updated}. This is indicative and subject to developer confirmation. The final price depends on the unit type, floor and any rebate in place when you book.` : `The developer's price list changes as units sell, so we share the current figures by WhatsApp rather than publish a number that may be out of date. Prices depend on unit type, floor and any rebate in place when you book.` },
+      { q: `Is there a rebate or discount for ${project.name}?`, a: pricing.rebateNote ? `${pricing.rebateNote}. Rebates and packages are set by the developer, can change without notice and are confirmed only at booking.` : `Rebates and packages are set by the developer, change from time to time and are confirmed only at booking. Ask Chloe for the package that applies this month.` },
+      { q: `Why do two units of the same type have different prices?`, a: `Higher floors, better views and corner positions usually cost more than lower or inward-facing units of the same layout. Bumiputera lots and any furnishing package also change the figure.` },
+      { q: `What unit sizes are available at ${project.name}?`, a: `Units range from ${facts.sizeMinSqft} to ${facts.sizeMaxSqft} sq ft. Final layout names and room counts are being confirmed with the developer.` },
+      { q: `Which blocks are still available?`, a: `Block B is sold out. Block A is open for sale as of ${pricing.updated}.` },
+      { q: `Is there a bumiputera quota at ${project.name}?`, a: `The bumiputera quota for ${project.name} has not been published yet. Ask Chloe and she will pass on the developer's answer.` },
+      { q: `How many car parks come with each unit?`, a: `The developer has not confirmed the car park allocation per unit. We'll add it here once it's published.` },
+    ],
+  },
+  {
+    title: "Timeline and costs",
+    faqs: [
+      { q: `When was ${project.name} launched?`, a: `The official launch of ${project.name} was on ${facts.timeline.officialLaunch}. Groundbreaking took place in ${facts.timeline.groundbreaking}.` },
+      { q: `When will ${project.name} be completed?`, a: facts.completion ? `Expected completion is ${facts.completion}, subject to the developer's schedule.` : `No completion date has been published yet. Ask at the showroom for the developer's expected timeline.` },
+      { q: `What is the maintenance fee for ${project.name}?`, a: facts.maintenanceFee ? `The maintenance fee is ${facts.maintenanceFee}, subject to confirmation by the developer.` : `The maintenance fee has not been announced. It affects both living costs and rental returns, so we'll post it here as soon as the developer confirms it.` },
+    ],
+  },
+  {
+    title: "Renting it out",
+    faqs: [
+      { q: `Is ${project.name} good for rental investment?`, a: `It is close to SS15 LRT and several universities, which supports demand for rooms and small units. Whether it works for you depends on your purchase price, the rent you achieve, fees and vacancy. Use the calculator on this page with your own figures.` },
+      { q: `What is the rental yield for ${project.name}?`, a: `There is no confirmed rental yield for ${project.name} yet, as the building is not complete. Any yield you see quoted is an estimate. Work it out from the price you pay and rents for comparable units in SS15 at the time.` },
+      { q: `Can I rent out ${project.name} room by room?`, a: `Renting by the room (bilik sewa) is common around SS15, but each building sets its own rules. Check the deed of mutual covenant and management rules for ${project.name} before planning a room-by-room rental.` },
+      { q: `Who manages the student accommodation at ${project.name}?`, a: `The purpose-built student accommodation on the site is reported to be managed by Taylor's Hostel Management. It is a separate component from the serviced residence units sold to the public.` },
+    ],
+  },
+  {
+    title: "Is it right for you?",
+    faqs: [
+      { q: `Is ${project.name} worth buying?`, a: `It suits buyers who value being able to walk to SS15 LRT, want freehold land and plan to live in a compact unit or rent near the universities. It is a weaker fit for families who need space, or for anyone who wants a quiet, purely residential block.` },
+      { q: `Is ${project.name} good for own stay?`, a: `Yes for singles, couples and young professionals who commute by LRT. Larger families should check the biggest layout carefully, as every unit is under 1,000 sq ft.` },
+      { q: `What new condos are there in SS15?`, a: `Two new projects SS15 buyers often compare are ${project.name}, a freehold serviced residence by ${developer.name} about 500 m from SS15 LRT, and ${rival.name}. Compare tenure, unit sizes, price per square foot and walking distance to the LRT before choosing.` },
+      { q: `Which is better, ${project.name} or ${rival.name}?`, a: `Neither is better for everyone. The right choice depends on the unit size you need, your budget, tenure and how far you are willing to walk to the LRT. Use the table on this page and visit both sales galleries before deciding.` },
+    ],
+  },
+  {
+    title: "Showroom visits",
+    faqs: [
+      { q: `Where is the ${project.name} showroom?`, a: gallery.address ? `The ${project.name} sales gallery is at ${gallery.address}. Message us to book a time before you go.` : `The sales gallery address will be added here once confirmed. Message Chloe and she will send the location with your appointment.` },
+      { q: `Do I need an appointment to view ${project.name}?`, a: `Book ahead so someone is free to take you through the units and the current price list. Chloe can arrange it for you.` },
+      { q: `Is this the developer's sales gallery?`, a: `No. The sales gallery belongs to ${developer.name}. ${agent.name} is an independent registered negotiator who books viewings and accompanies buyers there.` },
+    ],
+  },
+  {
+    title: "About this website",
+    faqs: [
+      { q: `Is this the official ${project.name} website?`, a: `No. This is an independent marketing website run by ${agent.name} (${agent.ren}) of ${agency.name}, a registered estate agency (BOVAEP ${agency.licence}). It is not operated by or on behalf of ${developer.name}.` },
+      { q: `Do I pay extra for buying through an agent?`, a: `No. Our service is free to buyers. We are paid a commission by the developer only if a sale completes.` },
+    ],
+  },
+];
+const allFaqs = faqGroups.flatMap((g) => g.faqs);
+
+const enquiries = [
+  { label: "Latest price list", msg: priceMsg },
+  { label: "Full floor plan PDF", msg: waMsg(`please send me the full ${project.name} floor plan PDF.`) },
+  { label: "Which unit suits renting", msg: waMsg(`which ${project.name} unit type would you suggest for renting out?`) },
+  { label: "Showroom viewing", msg: viewingMsg },
+];
+---
+
+<Layout
+  title="Haus on 15 SS15 Subang Jaya | Layout study 2"
+  description="Design study for the Haus on 15 independent agent guide. Not indexed."
+  path="/style-2/"
+  waMessage={waMessage}
+  faqs={allFaqs}
+  project
+  nav={nav}
+  mobileNav={mobileNav}
+  homeHref="/style-2/"
+  noindex
+>
+  <!-- 1. Full-bleed hero: giant name, stat rail, headline and CTA bottom-left -->
+  <section class="relative isolate overflow-hidden bg-graphite text-white">
+    <Img
+      src="/assets/mood-ss15-street.webp"
+      kind="mood"
+      alt="AI-generated illustration of a shophouse street in a university neighbourhood at golden hour. It does not show Haus on 15."
+      width={1280}
+      height={720}
+      priority
+      sizes="100vw"
+      class="absolute inset-0 -z-10 w-full h-full object-cover"
+    />
+    <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-b from-graphite/75 via-graphite/30 to-graphite/85"></div>
+
+    <div class="wrap relative min-h-[min(88dvh,820px)] flex flex-col pt-8 pb-10 md:pt-10">
+      <h1 class="s2-display text-white text-[clamp(60px,14vw,190px)] leading-[0.8] tracking-[-0.045em] lg:text-right">
+        Haus on 15<span class="sr-only">, SS15 Subang Jaya</span>
+      </h1>
+
+      <dl class="mt-8 lg:absolute lg:left-gutter lg:top-10 grid grid-cols-3 gap-6 lg:grid-cols-1 lg:gap-5 lg:mt-0">
+        <div>
+          <dt class="sr-only">Residential units</dt>
+          <dd class="font-sans text-[22px] font-semibold leading-none num">{facts.units}</dd>
+          <dd class="s2-micro text-white/75 mt-1.5">Residential<br />units</dd>
+        </div>
+        <div>
+          <dt class="sr-only">Height</dt>
+          <dd class="font-sans text-[22px] font-semibold leading-none num">31</dd>
+          <dd class="s2-micro text-white/75 mt-1.5">Storeys<br />at most</dd>
+        </div>
+        <div>
+          <dt class="sr-only">Distance to SS15 LRT</dt>
+          <dd class="font-sans text-[22px] font-semibold leading-none num">500 m</dd>
+          <dd class="s2-micro text-white/75 mt-1.5">To SS15<br />LRT, about</dd>
+        </div>
+      </dl>
+
+      <div class="mt-auto pt-16 grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-6">
+          <p class="s2-display text-white text-[clamp(38px,5.4vw,68px)] leading-[0.9] tracking-[-0.02em] max-w-[11ch]">
+            Freehold, near SS15 LRT
+          </p>
+          <a href={waLink(waMessage)} target="_blank" rel="nofollow noopener noreferrer" class="s2-btn s2-btn-light mt-7">
+            <span>Get the price list</span><span aria-hidden="true"><Icon name="caret-double-right" size={14} /></span>
+          </a>
+        </div>
+        <div class="lg:col-span-4 lg:col-start-9 lg:text-right">
+          <p class="s2-micro text-white/90 !text-[12.5px] !leading-[1.45]">
+            A {facts.tenure.toLowerCase()} serviced residence on the former Taylor's College campus, about 500 m from SS15 LRT.
+          </p>
+          <p class="mt-3 text-[13px] text-white/70">Independent agent guide, not the developer's website.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. About: thumbnail + copy, then stat row beside two offset images -->
+  <section id="about" aria-labelledby="s2-about" class="wrap py-[clamp(64px,9vw,128px)]">
+    <h2 id="s2-about" class="s2-label"><Icon name="corners-out" size={14} /> About {project.name}</h2>
+    <div class="mt-6 grid gap-8 lg:grid-cols-12">
+      <Img
+        src="/assets/mood-kopi.webp"
+        kind="mood"
+        alt="AI-generated illustration of kopi and kaya toast on a marble table."
+        width={800}
+        height={800}
+        sizes="160px"
+        class="reveal w-32 sm:w-40 h-auto object-cover lg:col-span-3"
+      />
+      <div class="lg:col-span-5 lg:col-start-7">
+        <p class="text-[clamp(17px,1.5vw,19px)] leading-[1.6] text-ink">
+          {project.name} is a {facts.tenure.toLowerCase()} serviced residence by {developer.name}, on the former
+          Taylor's College campus in SS15. Two towers of up to 31 storeys hold {facts.units} units on {facts.landAcres} acres.
+        </p>
+        <p class="mt-4 text-[15.5px] leading-[1.65] text-muted">
+          Every unit is between {facts.sizeMinSqft} and {facts.sizeMaxSqft} sq ft. Think singles and couples, or a
+          rental near the universities, rather than a family home. Block A is open for sale and Block B is sold out.
+        </p>
+        <p class="mt-4 text-[15.5px] leading-[1.65] text-muted">
+          The site also holds purpose-built student accommodation, reported to be managed by Taylor's Hostel Management,
+          and a small retail podium. The official launch was on {facts.timeline.officialLaunch}, after groundbreaking in
+          {" "}{facts.timeline.groundbreaking}.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-14 lg:mt-20 grid gap-12 lg:grid-cols-12 lg:items-end">
+      <dl class="order-2 lg:order-1 lg:col-span-5 flex flex-wrap gap-x-10 gap-y-6">
+        <div>
+          <dt class="sr-only">Tenure</dt>
+          <dd class="font-sans text-[clamp(26px,3vw,36px)] font-semibold leading-none">{facts.tenure}</dd>
+          <dd class="s2-micro text-muted mt-2">Land<br />tenure</dd>
+        </div>
+        <div>
+          <dt class="sr-only">Site area</dt>
+          <dd class="font-sans text-[clamp(26px,3vw,36px)] font-semibold leading-none num">{facts.landAcres}</dd>
+          <dd class="s2-micro text-muted mt-2">Acre<br />site</dd>
+        </div>
+        <div>
+          <dt class="sr-only">Unit sizes</dt>
+          <dd class="font-sans text-[clamp(26px,3vw,36px)] font-semibold leading-none num">{facts.sizeMinSqft}+</dd>
+          <dd class="s2-micro text-muted mt-2">Sq ft<br />built-up</dd>
+        </div>
+      </dl>
+      <div class="order-1 lg:order-2 lg:col-span-6 lg:col-start-7 grid grid-cols-2 gap-4 items-start">
+        <Img
+          src="/assets/mood-nightstreet.webp"
+          kind="mood"
+          alt="AI-generated illustration of shophouses lit up at dusk. It does not show SS15 or Haus on 15."
+          width={900}
+          height={1200}
+          sizes="(min-width: 1024px) 24vw, 50vw"
+          class="reveal w-full h-auto object-cover"
+        />
+        <Img
+          src="/assets/mood-cafe.webp"
+          kind="mood"
+          alt="AI-generated illustration of a small cafe in a converted shophouse."
+          width={900}
+          height={1200}
+          sizes="(min-width: 1024px) 24vw, 50vw"
+          class="reveal w-full h-auto object-cover aspect-[4/4.3]"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Floor plans: unit list with specs beside a large image -->
+  <section id="floor-plans" aria-labelledby="s2-res" class="wrap pb-[clamp(64px,9vw,128px)]">
+    <div class="grid gap-6 lg:grid-cols-12">
+      <p class="s2-label lg:col-span-4"><Icon name="corners-out" size={14} /> The residences</p>
+      <div class="lg:col-span-6 lg:col-start-5">
+        <h2 id="s2-res" class="s2-heading">Compact homes from {facts.sizeMinSqft} sq ft</h2>
+        <p class="mt-4 text-[15.5px] leading-[1.65] text-muted max-w-[52ch]">
+          Every unit falls between {facts.sizeMinSqft} and {facts.sizeMaxSqft} sq ft. Below is each layout we can share;
+          the developer's full plan set comes as a PDF on request.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 lg:mt-14 grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-5">
+        <ul class="border-t border-line-strong">
+          {unitTypes.map((u) => (
+            <li id={u.id} class="py-6 border-b border-line">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="s2-row">{project.name} {u.name}</h3>
+                <a href={waLink(waMsg(`please send me the ${project.name} ${u.name} floor plan.`))} target="_blank" rel="nofollow noopener noreferrer" class="inline-flex items-center gap-2 text-[13px] font-semibold text-ink-soft hover:text-accent">
+                  Get the plan <Icon name="whatsapp-logo" size={16} />
+                </a>
+              </div>
+              <dl class="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-6 gap-y-3 text-[14px]">
+                <div><dt class="text-muted text-[12.5px]">Built-up</dt><dd class="font-semibold num">{u.sizeSqft ? `${u.sizeSqft} sq ft` : "To be confirmed"}</dd></div>
+                <div><dt class="text-muted text-[12.5px]">Bedrooms</dt><dd class="font-semibold">{tbc(u.bedrooms)}</dd></div>
+                <div><dt class="text-muted text-[12.5px]">Bathrooms</dt><dd class="font-semibold">{tbc(u.bathrooms)}</dd></div>
+                <div><dt class="text-muted text-[12.5px]">Indicative price</dt><dd class="font-semibold num">{u.fromPrice ? `From ${rm(u.fromPrice)}` : "On request"}</dd></div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-5 text-[13.5px] leading-[1.6] text-muted">
+          Layout names, sizes and room counts are being confirmed with the developer. Built-up areas are approximate
+          and subject to final survey.
+        </p>
+        <div class="mt-8">
+          <h3 class="font-sans text-[18px] font-semibold text-ink">Choosing between layouts</h3>
+          <p class="mt-2 text-[15px] leading-[1.65] text-ink-soft">
+            With every unit under 1,000 sq ft, the choice is mostly about bedroom count and how you will use the space. A
+            smaller layout keeps the entry price down and suits a single owner or a one-tenant rental. A larger layout gives
+            a couple or small family room to grow, or lets an investor rent by the room.
+          </p>
+        </div>
+      </div>
+      <div class="lg:col-span-7 lg:sticky lg:top-24">
+        <Img
+          src="/assets/mood-campus-study.webp"
+          kind="mood"
+          alt="AI-generated illustration of students studying together in a bright shared space. It does not show Haus on 15."
+          width={960}
+          height={1280}
+          sizes="(min-width: 1024px) 55vw, 100vw"
+          class="reveal w-full aspect-[16/11] object-cover"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Price: large status figure left, what moves the price right -->
+  <section id="price" aria-labelledby="s2-price" class="bg-paper-2 border-y border-line">
+    <div class="wrap py-[clamp(64px,9vw,120px)] grid gap-14 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 id="s2-price" class="s2-heading">{project.name} price</h2>
+        <p class="mt-8 s2-display text-ink text-[clamp(44px,6vw,80px)] leading-[0.88] tracking-[-0.025em] num">
+          {fromPrice ? `From ${fromPrice}` : "Price on request"}
+        </p>
+        <p class="mt-4 text-[14px] text-muted">Updated: <time>{pricing.updated}</time>. {pricing.note}</p>
+        <p class="mt-6 text-[15.5px] leading-[1.65] text-ink-soft max-w-[46ch]">
+          {fromPrice
+            ? "Prices move as units sell, so check the date and ask for the current list before you decide."
+            : "The developer's price list changes as units sell, so we share the current figures by WhatsApp rather than publish a number that may be out of date."}
+        </p>
+        <a href={waLink(priceMsg)} target="_blank" rel="nofollow noopener noreferrer" class="s2-btn mt-8">
+          <span>Get the price list</span><span aria-hidden="true"><Icon name="caret-double-right" size={14} /></span>
+        </a>
+
+        <div class="mt-12 grid gap-6 border-t border-line-strong pt-8">
+          <div>
+            <h3 class="s2-row flex items-center gap-2"><Icon name="currency-circle-dollar" size={18} class="text-accent" /> Rebates and packages</h3>
+            <p class="mt-2 text-[14.5px] leading-[1.6] text-muted">
+              {pricing.rebateNote ?? "The developer sets rebates and booking packages, and they change from time to time. Chloe will tell you what applies when you enquire."}
+            </p>
+          </div>
+          <div>
+            <h3 class="s2-row flex items-center gap-2"><Icon name="warning" size={18} class="text-accent" /> About these figures</h3>
+            <p class="mt-2 text-[14.5px] leading-[1.6] text-muted">
+              Figures are indicative and are not an offer. The price you pay is the one in the Sale and Purchase Agreement confirmed by the developer.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 lg:col-start-7">
+        <h3 class="font-sans text-[22px] font-semibold text-ink">What changes the price of a unit</h3>
+        <p class="mt-2 text-[15px] text-muted">Two units with the same layout can be priced quite differently. When you compare quotes, check these first.</p>
+        <dl class="mt-6 grid gap-6">
+          {priceFactors.map((f) => (
+            <div class="grid sm:grid-cols-[200px_1fr] gap-x-6 gap-y-1">
+              <dt class="font-semibold text-ink">{f.t}</dt>
+              <dd class="text-[15px] leading-[1.6] text-ink-soft">{f.d}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="mt-12 bg-paper border border-line p-6 sm:p-8">
+          <h3 class="font-sans text-[18px] font-semibold text-ink">Costs to plan for beyond the price</h3>
+          <p class="mt-3 text-[15px] leading-[1.65] text-ink-soft">
+            Budget for the booking fee and downpayment, loan-related legal fees and stamp duty, and the monthly maintenance
+            fee and sinking fund once you get the keys. Who pays which legal fees varies between launches, so ask for the
+            current terms in writing. The maintenance fee for {project.name} has not been confirmed yet.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Full-bleed image band -->
+  <Img
+    src="/assets/mood-lrt-walk.webp"
+    kind="mood"
+    alt="AI-generated illustration of an elevated light-rail line above a city street at dusk. It is not SS15 station or Haus on 15."
+    width={1200}
+    height={800}
+    sizes="100vw"
+    class="block w-full h-[clamp(300px,46vw,620px)] object-cover"
+  />
+
+  <!-- 6. Location: heading and copy left, distances by group right -->
+  <section id="location" aria-labelledby="s2-loc" class="wrap py-[clamp(64px,9vw,128px)] grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <h2 id="s2-loc" class="s2-heading">About 500 m from SS15 LRT</h2>
+      <p class="mt-5 text-[15.5px] leading-[1.65] text-ink-soft">
+        SS15 station is on the Kelana Jaya Line, so residents can ride to the city without driving. From
+        {" "}{project.name} it is about {facts.lrtDistance.replace("about ", "")} on foot, a walk of roughly six to seven minutes.
+        SS15 itself is busy, with cafés, food streets and tuition centres packed into its shoplots.
+      </p>
+      <p class="mt-5 text-[13.5px] leading-[1.6] text-muted">
+        Distances are approximate and for reference only. Distances marked TBC are being measured from the site and
+        will be added here.
+      </p>
+    </div>
+    <div class="lg:col-span-7 lg:col-start-6 sm:columns-2 gap-x-12">
+      {placeGroups.map((g) => {
+        const items = places.filter((p) => p.group === g.title);
+        return (
+          <div class="break-inside-avoid mb-9">
+            <h3 class="s2-row flex items-center gap-2 pb-3 border-b border-line-strong"><Icon name={g.icon} size={18} class="text-accent" /> {g.title}</h3>
+            <table class="mt-2 w-full text-[14.5px]">
+              <caption class="sr-only">{g.title} near {project.name}: distance, walking and driving time</caption>
+              <thead class="sr-only"><tr><th scope="col">Place</th><th scope="col">Distance</th></tr></thead>
+              <tbody>
+                {items.map((p) => (
+                  <tr class="align-top">
+                    <th scope="row" class="py-2 pr-3 text-left font-normal text-ink-soft">{p.name}</th>
+                    <td class="py-2 text-right text-muted whitespace-nowrap num">
+                      {p.distance ?? "TBC"}
+                      {p.walk && <span class="block text-[12.5px]">{p.walk} walk</span>}
+                      {p.drive && <span class="block text-[12.5px]">{p.drive} drive</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 7. Full-bleed map band with the route card on top -->
+  <section aria-labelledby="s2-map" class="relative bg-paper-2 border-y border-line">
+    <div class="relative" data-map>
+      <button type="button" data-map-load class="s2-mapbg relative lg:absolute inset-0 w-full min-h-[320px] flex flex-col items-center justify-center gap-3 text-center p-6 lg:pl-[46%]">
+        <span class="text-accent"><Icon name="map-pin" size={40} /></span>
+        <span class="font-sans text-[20px] font-semibold text-ink">Show the map of SS15</span>
+        <span class="text-[13.5px] text-muted max-w-[34ch]">Loads Google Maps centred on SS15 LRT station. Google may set cookies.</span>
+      </button>
+      <div class="wrap relative pointer-events-none py-10 lg:py-16">
+        <div class="pointer-events-auto bg-paper border border-line p-6 sm:p-8 w-full lg:max-w-[400px] shadow-[0_18px_50px_rgba(22,24,27,0.10)]">
+          <h2 id="s2-map" class="s2-heading !text-[28px]">From {project.name} to campus</h2>
+          <p class="mt-2 mb-6 text-[14px] text-muted">Distances are approximate. Those marked to be confirmed are still being measured.</p>
+          <RouteLine stops={routeStops} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Neighbourhood: heading + paragraph, scattered mosaic beside one large image -->
+  <section aria-labelledby="s2-life" class="wrap py-[clamp(64px,9vw,128px)]">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-5">
+        <p class="s2-label"><Icon name="corners-out" size={14} /> Around SS15</p>
+        <h2 id="s2-life" class="s2-heading mt-4">Life around SS15</h2>
+      </div>
+      <p class="lg:col-span-4 lg:col-start-9 text-[14.5px] leading-[1.6] text-muted">
+        SS15 runs on students and food. Cafés, hawker stalls and tuition centres fill the shoplots, and Taylor's,
+        INTI, SEGi, Sunway and Monash are all elsewhere in Subang Jaya.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-3 lg:grid-cols-12">
+      <div class="grid grid-cols-3 lg:grid-cols-4 lg:grid-rows-3 gap-3 lg:col-span-7">
+        {mosaic.map((m) => (
+          <Img src={m.src} kind="mood" alt={m.alt} width={600} height={600} sizes="(min-width: 1024px) 13vw, 33vw" class={`reveal w-full aspect-square object-cover ${m.pos}`} />
+        ))}
+      </div>
+      <Img
+        src="/assets/mood-commute.webp"
+        kind="mood"
+        alt="AI-generated illustration of a commuter walking to an elevated train station. It is not SS15 station."
+        width={960}
+        height={1280}
+        sizes="(min-width: 1024px) 40vw, 100vw"
+        class="reveal w-full h-full max-h-[620px] object-cover lg:col-span-5"
+      />
+    </div>
+  </section>
+
+  <!-- 9. Service strip: CTA left, two promises right -->
+  <section aria-label="How Chloe helps" class="border-y border-line">
+    <div class="wrap py-[clamp(56px,7vw,96px)] grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-4">
+        <a href={waLink(waMsg(`please send me the ${project.name} brochure and price list.`))} target="_blank" rel="nofollow noopener noreferrer" class="s2-btn">
+          <span>Request the brochure</span><span aria-hidden="true"><Icon name="caret-double-right" size={14} /></span>
+        </a>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-6 grid gap-8 sm:grid-cols-2">
+        <div>
+          <span class="inline-flex w-9 h-9 items-center justify-center border border-line-strong text-ink-soft"><Icon name="key" size={18} /></span>
+          <h3 class="s2-row mt-4">Private viewing</h3>
+          <p class="mt-2 text-[14px] leading-[1.6] text-muted max-w-[34ch]">Chloe books your sales gallery visit, meets you there and follows up with the developer afterwards.</p>
+        </div>
+        <div>
+          <span class="inline-flex w-9 h-9 items-center justify-center border border-line-strong text-ink-soft"><Icon name="handshake" size={18} /></span>
+          <h3 class="s2-row mt-4">Free to buyers</h3>
+          <p class="mt-2 text-[14px] leading-[1.6] text-muted max-w-[34ch]">The developer pays our commission, and only if a sale completes. You never pay through this site.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Investment: demand, student housing on site, yield calculator, risks -->
+  <section id="investment" aria-labelledby="s2-inv" class="wrap py-[clamp(64px,9vw,128px)]">
+    <div class="max-w-[62ch]">
+      <h2 id="s2-inv" class="s2-heading">Room for rent in Subang Jaya: the investment case</h2>
+      <p class="mt-5 text-[15.5px] leading-[1.65] text-ink-soft">
+        People searching for a rumah sewa in Subang Jaya, or a bilik sewa in SS15, are mostly students, lecturers
+        and young staff. Many want to walk to class or to the LRT rather than drive. That's the tenant pool
+        {" "}{project.name} sits in. The demand is real, and so is the competition, so the risks are here too.
+      </p>
+    </div>
+
+    <ul class="mt-12 grid gap-x-12 gap-y-9 md:grid-cols-2">
+      {drivers.map((d) => (
+        <li class="flex gap-4">
+          <span class="flex-none inline-flex w-9 h-9 items-center justify-center border border-line-strong text-ink-soft"><Icon name="graduation-cap" size={18} /></span>
+          <div>
+            <h3 class="font-semibold text-ink">{d.name}</h3>
+            <p class="mt-1 text-[14.5px] leading-[1.6] text-muted">{d.note}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-16 grid gap-10 lg:grid-cols-12 border-t border-line-strong pt-12">
+      <div class="lg:col-span-4">
+        <h3 class="font-sans text-[22px] font-semibold leading-tight text-ink">Student accommodation on site</h3>
+        <p class="mt-3 text-[15px] leading-[1.65] text-ink-soft">
+          {project.name} combines serviced residences with purpose-built student accommodation (PBSA), reported to be
+          managed by Taylor's Hostel Management, plus a small retail podium. We'd read this both ways.
+        </p>
+        <p class="mt-3 text-[13.5px] text-muted">Which block holds the student accommodation is still being confirmed with the developer.</p>
+      </div>
+      <div class="lg:col-span-7 lg:col-start-6 grid gap-8 sm:grid-cols-2">
+        <div>
+          <h4 class="s2-row">The upside</h4>
+          <p class="mt-2 text-[15px] leading-[1.65] text-ink-soft">
+            An operator committing to student housing on the site is a sign that it sees long-term demand here, and the
+            podium shops will serve residents and students alike.
+          </p>
+        </div>
+        <div>
+          <h4 class="s2-row">The trade-off</h4>
+          <p class="mt-2 text-[15px] leading-[1.65] text-ink-soft">
+            Those PBSA beds compete with private owners for the same student tenants. If you plan to rent to students,
+            price your rent against hostel rates, not just against other condos. Families and professionals may also
+            prefer a building without student housing.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 grid gap-10 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-4">
+        <h3 class="font-sans text-[22px] font-semibold leading-tight text-ink">Estimate your rental yield</h3>
+        <p class="mt-3 text-[15px] leading-[1.65] text-ink-soft">
+          We don't publish a yield for {project.name}. The building isn't finished, and nobody knows the rents yet.
+          Put in your own figures for an illustrative estimate.
+        </p>
+        <div class="mt-6 border-l-2 border-accent pl-5 text-[14.5px] leading-[1.7] text-ink-soft">
+          <p><strong>Gross yield</strong> = annual rent ÷ purchase price × 100</p>
+          <p class="mt-2"><strong>Net yield</strong> = (annual rent for months let, minus annual maintenance and other costs) ÷ purchase price × 100</p>
+        </div>
+      </div>
+
+      <form class="lg:col-span-7 lg:col-start-6 bg-paper-2 border border-line p-6 sm:p-8 grid gap-5" data-yield onsubmit="return false" aria-describedby="calc-note">
+        <div class="grid gap-5 sm:grid-cols-2">
+          {calcFields.map((f) => (
+            <div class="grid gap-2 content-start">
+              <label for={`calc-${f.id}`} class="text-[14px] font-semibold text-ink">{f.label}</label>
+              <input id={`calc-${f.id}`} name={f.id} type="number" inputmode="decimal" min="0" step="any" class="num w-full border border-line-strong bg-paper px-4 py-3 text-[17px] text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30" />
+              {f.hint && <p class="text-[13px] text-muted">{f.hint}</p>}
+            </div>
+          ))}
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-2" aria-live="polite">
+          <div class="bg-graphite text-graphite-text p-5">
+            <p class="s2-micro text-graphite-muted">Gross yield</p>
+            <p class="font-sans text-[40px] font-semibold leading-none mt-2 num" data-gross>-</p>
+          </div>
+          <div class="bg-paper border border-line-strong p-5">
+            <p class="s2-micro text-muted">Net yield</p>
+            <p class="font-sans text-[40px] font-semibold leading-none mt-2 num text-ink" data-net>-</p>
+          </div>
+        </div>
+        <p id="calc-note" class="text-[13px] text-muted">
+          Illustrative estimate only, based on the figures you enter. It is not a forecast or a promise of returns for
+          {" "}{project.name}, and it ignores loan interest and tax.
+        </p>
+      </form>
+    </div>
+
+    <div class="mt-16 border-t border-line-strong pt-12 grid gap-10 lg:grid-cols-12">
+      <h3 class="lg:col-span-4 font-sans text-[22px] font-semibold leading-tight text-ink">Risks to weigh before you invest</h3>
+      <dl class="lg:col-span-7 lg:col-start-6 grid gap-6">
+        {risks.map((r) => (
+          <div class="grid sm:grid-cols-[180px_1fr] gap-x-6 gap-y-1">
+            <dt class="font-semibold text-ink">{r.t}</dt>
+            <dd class="text-[15px] leading-[1.6] text-ink-soft">{r.d}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- 11. Review: what works on paper, what to weigh on graphite, then who it suits -->
+  <section id="review" aria-labelledby="s2-rev" class="bg-paper-2 border-y border-line">
+    <div class="wrap py-[clamp(64px,9vw,128px)]">
+      <div class="max-w-[62ch]">
+        <h2 id="s2-rev" class="s2-heading">Is {project.name} worth it?</h2>
+        <p class="mt-5 text-[15.5px] leading-[1.65] text-ink-soft">
+          For some buyers, clearly yes. For others, no. We earn a commission when units sell, so weigh our view with that
+          in mind. We've still tried to be straight about the downsides.
+        </p>
+      </div>
+
+      <div class="mt-12 grid lg:grid-cols-2">
+        <div class="bg-paper border border-line p-7 sm:p-10">
+          <h3 class="s2-row flex items-center gap-2"><Icon name="check" size={18} class="text-accent" /> What works</h3>
+          <ul class="mt-6 grid gap-5">
+            {pros.map((p) => (
+              <li>
+                <p class="font-semibold text-ink">{p.t}</p>
+                <p class="mt-1 text-[15px] leading-[1.6] text-ink-soft">{p.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="bg-graphite text-graphite-text p-7 sm:p-10">
+          <h3 class="s2-row !text-graphite-text flex items-center gap-2"><Icon name="warning" size={18} class="text-accent-bright" /> What to weigh up</h3>
+          <ul class="mt-6 grid gap-5">
+            {cons.map((c) => (
+              <li>
+                <p class="font-semibold text-graphite-text">{c.t}</p>
+                <p class="mt-1 text-[15px] leading-[1.6] text-graphite-muted">{c.d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-14 grid gap-10 md:grid-cols-2">
+        <div>
+          <h3 class="font-sans text-[22px] font-semibold text-ink">Who {project.name} suits</h3>
+          <ul class="mt-4 grid gap-3">
+            {suits.map((s) => (
+              <li class="flex gap-3 text-[15px] leading-[1.6] text-ink-soft"><span class="mt-1 text-accent flex-none"><Icon name="check" size={16} /></span>{s}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-sans text-[22px] font-semibold text-ink">Who should look elsewhere</h3>
+          <ul class="mt-4 grid gap-3">
+            {notFor.map((s) => (
+              <li class="flex gap-3 text-[15px] leading-[1.6] text-ink-soft"><span class="mt-1 text-muted flex-none"><Icon name="x" size={16} /></span>{s}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Comparison: full-width table, then the questions to ask -->
+  <section id="compare" aria-labelledby="s2-cmp" class="wrap py-[clamp(64px,9vw,128px)]">
+    <h2 id="s2-cmp" class="s2-heading max-w-[24ch]">{project.name} vs The Grand Subang Jaya SS15</h2>
+    <p class="mt-5 text-[15.5px] leading-[1.65] text-ink-soft max-w-[62ch]">
+      Two new SS15 projects, side by side. We market {project.name}, so we keep this to published facts and mark
+      anything we have not verified as to be confirmed.
+    </p>
+
+    <div class="mt-10 overflow-x-auto border-t-2 border-ink">
+      <table class="w-full min-w-[560px] text-left text-[15px]">
+        <caption class="sr-only">{project.name} compared with {rival.name}</caption>
+        <thead>
+          <tr class="border-b border-line-strong">
+            <th scope="col" class="py-4 px-3 w-[28%]"><span class="sr-only">Item</span></th>
+            <th scope="col" class="py-4 pr-4 s2-row">{project.name}</th>
+            <th scope="col" class="py-4 pr-3 s2-row">{rival.name}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {compareRows.map(([k, a, b], i) => (
+            <tr class:list={[i % 2 === 0 && "bg-paper-2"]}>
+              <th scope="row" class="py-4 px-3 font-semibold text-ink">{k}</th>
+              <td class="py-4 pr-4 text-ink-soft">{a}</td>
+              <td class:list={["py-4 pr-3", b === "To be confirmed" ? "text-muted" : "text-ink-soft"]}>{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-[13.5px] text-muted max-w-[70ch]">
+      {project.name} details from public sources as of {pricing.updated}. Details for {rival.name} are shown only once
+      verified from its developer's published material. Check both with each developer before you book.
+    </p>
+
+    <div class="mt-16 grid gap-10 lg:grid-cols-12">
+      <h3 class="lg:col-span-4 font-sans text-[22px] font-semibold leading-tight text-ink">Five questions before you book any SS15 condo</h3>
+      <dl class="lg:col-span-7 lg:col-start-6 grid gap-6">
+        {chooseQs.map((c) => (
+          <div>
+            <dt class="font-semibold text-ink">{c.q}</dt>
+            <dd class="mt-1 text-[15px] leading-[1.6] text-ink-soft">{c.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- 13. Showroom: four steps across, then gallery details beside what to ask -->
+  <section id="showroom" aria-labelledby="s2-show" class="bg-paper-2 border-y border-line">
+    <div class="wrap py-[clamp(64px,9vw,128px)]">
+      <div class="max-w-[62ch]">
+        <h2 id="s2-show" class="s2-heading">Book a showroom viewing</h2>
+        <p class="mt-5 text-[15.5px] leading-[1.65] text-ink-soft">
+          See the {project.name} show units at the developer's sales gallery, with {agent.name} as your agent. She books
+          the visit, meets you there and stays on your side of the table.
+        </p>
+      </div>
+
+      <ol class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 border-t border-line-strong pt-8">
+        {steps.map((s) => (
+          <li>
+            <span class="inline-flex w-10 h-10 items-center justify-center bg-ink text-paper"><Icon name={s.icon} size={20} /></span>
+            <h3 class="s2-row mt-5">{s.title}</h3>
+            <p class="mt-2 text-[14.5px] leading-[1.6] text-muted">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-16 grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div class="lg:col-span-5 bg-graphite text-graphite-text p-7 sm:p-9">
+          <h3 class="font-sans text-[20px] font-semibold text-graphite-text">The Gamuda Land sales gallery</h3>
+          <p class="mt-3 text-[14.5px] leading-[1.65] text-graphite-muted">
+            The show units and sales gallery are run by {developer.name}, not by this website. We do not operate the
+            gallery and cannot change its opening hours, but we can book your visit and come with you.
+          </p>
+          <dl class="mt-6 grid gap-4 border-t border-line-dark pt-6">
+            <div><dt class="s2-micro text-graphite-muted">Sales gallery</dt><dd class="mt-1 text-[17px] font-semibold">{tbc(gallery.name)}</dd></div>
+            <div><dt class="s2-micro text-graphite-muted">Address</dt><dd class="mt-1 text-[17px] font-semibold">{tbc(gallery.address)}</dd></div>
+            <div><dt class="s2-micro text-graphite-muted">Opening hours</dt><dd class="mt-1 text-[17px] font-semibold">{tbc(gallery.hours)}</dd></div>
+          </dl>
+          <a href={waLink(viewingMsg)} target="_blank" rel="nofollow noopener noreferrer" class="s2-btn s2-btn-light mt-8">
+            <span>Book a viewing</span><span aria-hidden="true"><Icon name="caret-double-right" size={14} /></span>
+          </a>
+        </div>
+        <div class="lg:col-span-6 lg:col-start-7">
+          <h3 class="font-sans text-[22px] font-semibold text-ink">What to ask at the showroom</h3>
+          <ul class="mt-5 grid gap-3">
+            {askList.map((q) => (
+              <li class="flex gap-3 text-[15px] leading-[1.6] text-ink-soft"><span class="mt-1 text-accent flex-none"><Icon name="caret-double-right" size={14} /></span>{q}</li>
+            ))}
+          </ul>
+          <p class="mt-6 text-[15px] leading-[1.65] text-ink-soft">
+            Having your own agent costs you nothing. Chloe can compare unit types and floors with you, explain the
+            payment schedule, and follow up with the developer after your visit.
+          </p>
+          <p class="mt-4 text-[13.5px] text-muted">
+            We never ask for payment through this website. Any booking fee is paid to the developer under its own terms.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. FAQ: sticky heading and topic list left, grouped answers right -->
+  <section id="faq" aria-labelledby="s2-faq" class="wrap py-[clamp(64px,9vw,128px)] grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <div class="lg:sticky lg:top-24">
+        <h2 id="s2-faq" class="s2-heading">Questions buyers ask</h2>
+        <p class="mt-4 text-[15px] leading-[1.65] text-muted max-w-[40ch]">
+          Where the developer has not confirmed something, we say so.
+        </p>
+        <ul class="mt-8 hidden lg:grid gap-2.5 text-[14.5px] font-medium">
+          {faqGroups.map((g, i) => <li><a href={`#faq-${i}`} class="text-ink-soft hover:text-accent">{g.title}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="lg:col-span-8 grid gap-14">
+      {faqGroups.map((g, i) => (
+        <div id={`faq-${i}`}>
+          <h3 class="s2-row mb-4">{g.title}</h3>
+          <FaqList faqs={g.faqs} headingLevel="h3" />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 15. Closing enquiry: image left, big heading and WhatsApp topics right -->
+  <section id="enquire" aria-labelledby="s2-enq" class="border-t border-line">
+    <div class="wrap py-[clamp(64px,9vw,128px)] grid gap-12 lg:grid-cols-12 lg:items-center">
+      <Img
+        src="/assets/mood-desk.webp"
+        kind="mood"
+        alt="AI-generated illustration of a notebook and laptop on a desk by a window."
+        width={960}
+        height={1280}
+        sizes="(min-width: 1024px) 36vw, 100vw"
+        class="reveal w-full h-auto object-cover lg:col-span-5"
+      />
+      <div class="lg:col-span-6 lg:col-start-7">
+        <h2 id="s2-enq" class="s2-display text-ink text-[clamp(40px,5.2vw,64px)] leading-[0.92] tracking-[-0.02em] max-w-[12ch]">
+          Ask Chloe about {project.name}
+        </h2>
+        <ul class="mt-10 max-w-[440px]">
+          {enquiries.map((e) => (
+            <li>
+              <a href={waLink(e.msg)} target="_blank" rel="nofollow noopener noreferrer" class="group flex items-center justify-between gap-4 border-b border-line-strong py-4">
+                <span class="s2-micro text-ink-soft">{e.label}</span>
+                <span class="text-ink-soft transition-transform group-hover:translate-x-1 group-hover:text-accent"><Icon name="whatsapp-logo" size={18} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-[12.5px] leading-[1.6] text-muted max-w-[440px]">
+          No form here. WhatsApp opens with your message ready. By messaging, you agree to be contacted by
+          {" "}{agent.name} ({agent.ren}) of {agency.name} about {project.name}. See our
+          {" "}<a href={pages.privacy.path} class="link">Privacy Policy</a>.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href={waLink(waMsg(`I'm interested in ${project.name}. Could you share more details?`))} target="_blank" rel="nofollow noopener noreferrer" class="s2-btn">
+            <span>WhatsApp Chloe</span><span aria-hidden="true"><Icon name="caret-double-right" size={14} /></span>
+          </a>
+          <a href={`tel:${agent.phoneHref}`} class="s2-micro text-ink-soft hover:text-accent num">Or call {agent.phoneDisplay}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script define:vars={{ mapSrc }}>
+  document.querySelector("[data-map-load]")?.addEventListener("click", (e) => {
+    const wrap = document.querySelector("[data-map]");
+    const iframe = document.createElement("iframe");
+    iframe.src = mapSrc;
+    iframe.title = "Map of SS15, Subang Jaya";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    iframe.className = "relative lg:absolute inset-0 w-full h-[360px] lg:h-full border-0";
+    wrap.prepend(iframe);
+    e.currentTarget.remove();
+  });
+</script>
+
+<script>
+  // Rental yield estimate: runs only on the figures the visitor types in.
+  const form = document.querySelector<HTMLFormElement>("[data-yield]");
+  const val = (n: string) => {
+    const el = form?.querySelector<HTMLInputElement>(`[name="${n}"]`);
+    const v = el ? parseFloat(el.value) : NaN;
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  };
+  const out = (sel: string, v: number | null) => {
+    const el = form?.querySelector(sel);
+    if (el) el.textContent = v == null ? "-" : `${v.toFixed(1)}%`;
+  };
+  form?.addEventListener("input", () => {
+    const price = val("price");
+    const rent = val("rent");
+    if (!price || !rent) return (out("[data-gross]", null), out("[data-net]", null));
+    const months = Math.max(0, 12 - Math.min(12, val("vacant")));
+    out("[data-gross]", ((rent * 12) / price) * 100);
+    out("[data-net]", ((rent * months - val("fee") * 12 - val("other")) / price) * 100);
+  });
+</script>
+
+<style is:global>
+  /* Anchor jumps land below the sticky header. */
+  html { scroll-padding-top: 84px; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+</style>
+
+<style>
+  .s2-display {
+    font-family: Barlow, system-ui, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .s2-heading {
+    font-family: Barlow, system-ui, sans-serif;
+    font-weight: 500;
+    font-size: clamp(30px, 3.6vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .s2-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: Barlow, system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5B6168;
+  }
+  .s2-micro {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .s2-row {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #16181B;
+  }
+  /* Split button: label block + separate chevron block, square corners. */
+  .s2-btn {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .s2-btn > span {
+    display: inline-flex;
+    align-items: center;
+    background: #16181B;
+    color: #F4F5F3;
+    padding: 0.8rem 1.1rem;
+    transition: background-color 0.2s;
+  }
+  .s2-btn > span + span { padding: 0.8rem 0.85rem; }
+  .s2-btn:hover > span { background: #C2410C; }
+  .s2-btn:active { transform: translateY(1px); }
+  .s2-btn-light > span { background: #F4F5F3; color: #16181B; }
+  .s2-btn-light:hover > span { background: #C2410C; color: #fff; }
+  .s2-mapbg {
+    background-color: #EBEDEA;
+    background-image: radial-gradient(rgba(22, 24, 27, 0.13) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+</style>
