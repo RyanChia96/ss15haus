@@ -23,7 +23,7 @@
 // ⚠ 6. Completion date, maintenance fee, bumi quota, carparks per unit,
 //       land title type. Left as null: components show "To be confirmed".
 // ⚠ 7. Sales gallery address and opening hours, and how viewings are booked.
-// ⚠ 8. Final domain (replace {{DOMAIN}}) and GA4 measurement ID.
+// ⚠ 8. GA4 measurement ID.
 // ⚠ 9. Distances and walk/drive times to nearby places (`places`). Only the
 //       ~500 m to SS15 LRT is publicly stated; the rest are null.
 // ⚠ 10. Rival facts for the comparison page (`rival`). All null.
@@ -70,8 +70,7 @@ export const agent = {
 };
 
 export const site = {
-  // ⚠ 8. Replace with the final domain, e.g. "hauson15.com.my".
-  domain: "{{DOMAIN}}",
+  domain: "ss15haus.com.my",
   get url() {
     return `https://www.${this.domain}`;
   },
